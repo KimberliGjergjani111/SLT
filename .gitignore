@@ -1,0 +1,28 @@
+# Virtual environments
+lgja_env/
+venv/
+.venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# Trained artefacts (regenerate with 03_model_trainer.py) - keep the small ones,
+# ignore anything large. Comment these out if you want the model in the repo.
+# lgja_model.pkl
+lgja_cv_predictions.pkl
+
+# Generated figures / reports
+confusion_matrix*.png
+classification_report.txt
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Raw video (if you add reference clips, keep them; ignore scratch recordings)
+data/_raw/
+*.mp4.tmp

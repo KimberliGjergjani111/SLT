@@ -1,0 +1,212 @@
+filepath,label
+data/sequences/Background_0001.npy,Background
+data/sequences/Background_0002.npy,Background
+data/sequences/Background_0003.npy,Background
+data/sequences/Background_0004.npy,Background
+data/sequences/Background_0005.npy,Background
+data/sequences/Background_0006.npy,Background
+data/sequences/Background_0007.npy,Background
+data/sequences/Background_0008.npy,Background
+data/sequences/Background_0009.npy,Background
+data/sequences/Background_0010.npy,Background
+data/sequences/Background_0011.npy,Background
+data/sequences/Background_0012.npy,Background
+data/sequences/Background_0013.npy,Background
+data/sequences/Background_0014.npy,Background
+data/sequences/Background_0015.npy,Background
+data/sequences/Background_0016.npy,Background
+data/sequences/Background_0017.npy,Background
+data/sequences/Eja_0001.npy,Eja
+data/sequences/Eja_0002.npy,Eja
+data/sequences/Eja_0003.npy,Eja
+data/sequences/Eja_0004.npy,Eja
+data/sequences/Eja_0005.npy,Eja
+data/sequences/Eja_0006.npy,Eja
+data/sequences/Eja_0007.npy,Eja
+data/sequences/Eja_0008.npy,Eja
+data/sequences/Eja_0009.npy,Eja
+data/sequences/Eja_0010.npy,Eja
+data/sequences/Eja_0011.npy,Eja
+data/sequences/Eja_0012.npy,Eja
+data/sequences/Eja_0013.npy,Eja
+data/sequences/Eja_0014.npy,Eja
+data/sequences/Eja_0015.npy,Eja
+data/sequences/Eja_0016.npy,Eja
+data/sequences/Eja_0017.npy,Eja
+data/sequences/Eja_0018.npy,Eja
+data/sequences/Eja_0019.npy,Eja
+data/sequences/Eja_0020.npy,Eja
+data/sequences/Eja_0021.npy,Eja
+data/sequences/Eja_0022.npy,Eja
+data/sequences/Eja_0023.npy,Eja
+data/sequences/Eja_0024.npy,Eja
+data/sequences/Eja_0025.npy,Eja
+data/sequences/Eja_0026.npy,Eja
+data/sequences/Eja_0027.npy,Eja
+data/sequences/Eja_0028.npy,Eja
+data/sequences/Eja_0029.npy,Eja
+data/sequences/Faleminderit_0001.npy,Faleminderit
+data/sequences/Faleminderit_0002.npy,Faleminderit
+data/sequences/Faleminderit_0003.npy,Faleminderit
+data/sequences/Faleminderit_0004.npy,Faleminderit
+data/sequences/Faleminderit_0005.npy,Faleminderit
+data/sequences/Faleminderit_0006.npy,Faleminderit
+data/sequences/Faleminderit_0007.npy,Faleminderit
+data/sequences/Faleminderit_0008.npy,Faleminderit
+data/sequences/Faleminderit_0009.npy,Faleminderit
+data/sequences/Faleminderit_0010.npy,Faleminderit
+data/sequences/Faleminderit_0011.npy,Faleminderit
+data/sequences/Faleminderit_0012.npy,Faleminderit
+data/sequences/Faleminderit_0013.npy,Faleminderit
+data/sequences/Faleminderit_0014.npy,Faleminderit
+data/sequences/Faleminderit_0015.npy,Faleminderit
+data/sequences/Faleminderit_0016.npy,Faleminderit
+data/sequences/Faleminderit_0017.npy,Faleminderit
+data/sequences/Faleminderit_0018.npy,Faleminderit
+data/sequences/Faleminderit_0019.npy,Faleminderit
+data/sequences/Faleminderit_0020.npy,Faleminderit
+data/sequences/Faleminderit_0021.npy,Faleminderit
+data/sequences/Faleminderit_0022.npy,Faleminderit
+data/sequences/Faleminderit_0023.npy,Faleminderit
+data/sequences/Me fal_0001.npy,Me fal
+data/sequences/Me fal_0002.npy,Me fal
+data/sequences/Me fal_0003.npy,Me fal
+data/sequences/Me fal_0004.npy,Me fal
+data/sequences/Me fal_0005.npy,Me fal
+data/sequences/Me fal_0006.npy,Me fal
+data/sequences/Me fal_0007.npy,Me fal
+data/sequences/Me fal_0008.npy,Me fal
+data/sequences/Me fal_0009.npy,Me fal
+data/sequences/Me fal_0010.npy,Me fal
+data/sequences/Me fal_0011.npy,Me fal
+data/sequences/Me fal_0012.npy,Me fal
+data/sequences/Me fal_0013.npy,Me fal
+data/sequences/Me fal_0014.npy,Me fal
+data/sequences/Me fal_0015.npy,Me fal
+data/sequences/Me fal_0016.npy,Me fal
+data/sequences/Me fal_0017.npy,Me fal
+data/sequences/Me fal_0018.npy,Me fal
+data/sequences/Me fal_0019.npy,Me fal
+data/sequences/Me fal_0020.npy,Me fal
+data/sequences/Me fal_0021.npy,Me fal
+data/sequences/Me fal_0022.npy,Me fal
+data/sequences/Me fal_0023.npy,Me fal
+data/sequences/Me fal_0024.npy,Me fal
+data/sequences/Me fal_0025.npy,Me fal
+data/sequences/Me fal_0026.npy,Me fal
+data/sequences/Me fal_0027.npy,Me fal
+data/sequences/Me fal_0028.npy,Me fal
+data/sequences/Mirupafshim_0001.npy,Mirupafshim
+data/sequences/Mirupafshim_0002.npy,Mirupafshim
+data/sequences/Mirupafshim_0003.npy,Mirupafshim
+data/sequences/Mirupafshim_0004.npy,Mirupafshim
+data/sequences/Mirupafshim_0005.npy,Mirupafshim
+data/sequences/Mirupafshim_0006.npy,Mirupafshim
+data/sequences/Mirupafshim_0007.npy,Mirupafshim
+data/sequences/Mirupafshim_0008.npy,Mirupafshim
+data/sequences/Mirupafshim_0009.npy,Mirupafshim
+data/sequences/Mirupafshim_0010.npy,Mirupafshim
+data/sequences/Mirupafshim_0011.npy,Mirupafshim
+data/sequences/Mirupafshim_0012.npy,Mirupafshim
+data/sequences/Mirupafshim_0013.npy,Mirupafshim
+data/sequences/Mirupafshim_0014.npy,Mirupafshim
+data/sequences/Mirupafshim_0015.npy,Mirupafshim
+data/sequences/Mirupafshim_0016.npy,Mirupafshim
+data/sequences/Mirupafshim_0017.npy,Mirupafshim
+data/sequences/Mirupafshim_0018.npy,Mirupafshim
+data/sequences/Mirupafshim_0019.npy,Mirupafshim
+data/sequences/Mirupafshim_0020.npy,Mirupafshim
+data/sequences/Mirupafshim_0021.npy,Mirupafshim
+data/sequences/Mirupafshim_0022.npy,Mirupafshim
+data/sequences/Mirupafshim_0023.npy,Mirupafshim
+data/sequences/Pershendetje_0001.npy,Pershendetje
+data/sequences/Pershendetje_0002.npy,Pershendetje
+data/sequences/Pershendetje_0003.npy,Pershendetje
+data/sequences/Pershendetje_0004.npy,Pershendetje
+data/sequences/Pershendetje_0005.npy,Pershendetje
+data/sequences/Pershendetje_0006.npy,Pershendetje
+data/sequences/Pershendetje_0007.npy,Pershendetje
+data/sequences/Pershendetje_0008.npy,Pershendetje
+data/sequences/Pershendetje_0009.npy,Pershendetje
+data/sequences/Pershendetje_0010.npy,Pershendetje
+data/sequences/Pershendetje_0011.npy,Pershendetje
+data/sequences/Pershendetje_0012.npy,Pershendetje
+data/sequences/Pershendetje_0013.npy,Pershendetje
+data/sequences/Pershendetje_0014.npy,Pershendetje
+data/sequences/Pershendetje_0015.npy,Pershendetje
+data/sequences/Pershendetje_0016.npy,Pershendetje
+data/sequences/Pershendetje_0017.npy,Pershendetje
+data/sequences/Pershendetje_0018.npy,Pershendetje
+data/sequences/Pershendetje_0019.npy,Pershendetje
+data/sequences/Pershendetje_0020.npy,Pershendetje
+data/sequences/Pershendetje_0021.npy,Pershendetje
+data/sequences/Pershendetje_0022.npy,Pershendetje
+data/sequences/Pershendetje_0023.npy,Pershendetje
+data/sequences/Pershendetje_0024.npy,Pershendetje
+data/sequences/Pershendetje_0025.npy,Pershendetje
+data/sequences/Pershendetje_0026.npy,Pershendetje
+data/sequences/Pershendetje_0027.npy,Pershendetje
+data/sequences/Pershendetje_0028.npy,Pershendetje
+data/sequences/Quhem_0001.npy,Quhem
+data/sequences/Quhem_0002.npy,Quhem
+data/sequences/Quhem_0003.npy,Quhem
+data/sequences/Quhem_0004.npy,Quhem
+data/sequences/Quhem_0005.npy,Quhem
+data/sequences/Quhem_0006.npy,Quhem
+data/sequences/Quhem_0007.npy,Quhem
+data/sequences/Quhem_0008.npy,Quhem
+data/sequences/Quhem_0009.npy,Quhem
+data/sequences/Quhem_0010.npy,Quhem
+data/sequences/Quhem_0011.npy,Quhem
+data/sequences/Quhem_0012.npy,Quhem
+data/sequences/Quhem_0013.npy,Quhem
+data/sequences/Quhem_0014.npy,Quhem
+data/sequences/Quhem_0015.npy,Quhem
+data/sequences/Quhem_0016.npy,Quhem
+data/sequences/Quhem_0017.npy,Quhem
+data/sequences/Quhem_0018.npy,Quhem
+data/sequences/Quhem_0019.npy,Quhem
+data/sequences/Shqiperi_0001.npy,Shqiperi
+data/sequences/Shqiperi_0002.npy,Shqiperi
+data/sequences/Shqiperi_0003.npy,Shqiperi
+data/sequences/Shqiperi_0004.npy,Shqiperi
+data/sequences/Shqiperi_0005.npy,Shqiperi
+data/sequences/Shqiperi_0006.npy,Shqiperi
+data/sequences/Shqiperi_0007.npy,Shqiperi
+data/sequences/Shqiperi_0008.npy,Shqiperi
+data/sequences/Shqiperi_0009.npy,Shqiperi
+data/sequences/Shqiperi_0010.npy,Shqiperi
+data/sequences/Shqiperi_0011.npy,Shqiperi
+data/sequences/Shqiperi_0012.npy,Shqiperi
+data/sequences/Shqiperi_0013.npy,Shqiperi
+data/sequences/Shqiperi_0014.npy,Shqiperi
+data/sequences/Shqiperi_0015.npy,Shqiperi
+data/sequences/Shqiperi_0016.npy,Shqiperi
+data/sequences/Shqiperi_0017.npy,Shqiperi
+data/sequences/Shqiperi_0018.npy,Shqiperi
+data/sequences/Shqiperi_0019.npy,Shqiperi
+data/sequences/Shqiperi_0020.npy,Shqiperi
+data/sequences/Shqiperi_0021.npy,Shqiperi
+data/sequences/Shqiperi_0022.npy,Shqiperi
+data/sequences/Shqiperi_0023.npy,Shqiperi
+data/sequences/Shqiperi_0024.npy,Shqiperi
+data/sequences/Te dua_0001.npy,Te dua
+data/sequences/Te dua_0002.npy,Te dua
+data/sequences/Te dua_0003.npy,Te dua
+data/sequences/Te dua_0004.npy,Te dua
+data/sequences/Te dua_0005.npy,Te dua
+data/sequences/Te dua_0006.npy,Te dua
+data/sequences/Te dua_0007.npy,Te dua
+data/sequences/Te dua_0008.npy,Te dua
+data/sequences/Te dua_0009.npy,Te dua
+data/sequences/Te dua_0010.npy,Te dua
+data/sequences/Te dua_0011.npy,Te dua
+data/sequences/Te dua_0012.npy,Te dua
+data/sequences/Te dua_0013.npy,Te dua
+data/sequences/Te dua_0014.npy,Te dua
+data/sequences/Te dua_0015.npy,Te dua
+data/sequences/Te dua_0016.npy,Te dua
+data/sequences/Te dua_0017.npy,Te dua
+data/sequences/Te dua_0018.npy,Te dua
+data/sequences/Te dua_0019.npy,Te dua
+data/sequences/Te dua_0020.npy,Te dua

@@ -1,0 +1,15 @@
+# Normalise line endings: store LF in the repo, check out native on Windows.
+* text=auto
+
+*.py   text eol=lf
+*.md   text eol=lf
+*.txt  text eol=lf
+*.csv  text eol=lf
+*.json text eol=lf
+
+# Binary assets - never touch line endings, don't try to diff.
+*.npy  binary
+*.pkl  binary
+*.png  binary
+*.jpg  binary
+*.mp4  binary
