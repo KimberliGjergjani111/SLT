@@ -1,0 +1,721 @@
+<title>Inside the LGJA Translator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;450;500;600&display=swap">
+
+<style>
+  :root {
+    --ground:      #FAF7F6;
+    --surface:     #FFFFFF;
+    --panel:       #F1ECE9;
+    --ink:         #211C1B;
+    --ink-soft:    #4A423F;
+    --muted:       #7C726D;
+    --rule:        #E5DCD8;
+    --rule-strong: #D3C7C1;
+    --accent:      #A81D2E;
+    --accent-ink:  #A81D2E;
+    --accent-soft: #F5E2E3;
+    --future:      #34565F;
+    --future-soft: #E2ECED;
+    --code-bg:     #F3EEEB;
+    --shadow:      0 1px 2px rgba(33,28,27,.04), 0 8px 24px -12px rgba(33,28,27,.12);
+
+    --measure: 68ch;
+    --wide: 1000px;
+
+    --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
+    --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:      #161211;
+      --surface:     #1E1917;
+      --panel:       #221C1A;
+      --ink:         #ECE3E0;
+      --ink-soft:    #C4B8B3;
+      --muted:       #9A8D88;
+      --rule:        #332B28;
+      --rule-strong: #453B37;
+      --accent:      #EC5C70;
+      --accent-ink:  #F07E8D;
+      --accent-soft: #38201F;
+      --future:      #7FB0BC;
+      --future-soft: #1C2A2D;
+      --code-bg:     #241E1B;
+      --shadow:      0 1px 2px rgba(0,0,0,.3), 0 10px 30px -14px rgba(0,0,0,.5);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:      #161211;
+    --surface:     #1E1917;
+    --panel:       #221C1A;
+    --ink:         #ECE3E0;
+    --ink-soft:    #C4B8B3;
+    --muted:       #9A8D88;
+    --rule:        #332B28;
+    --rule-strong: #453B37;
+    --accent:      #EC5C70;
+    --accent-ink:  #F07E8D;
+    --accent-soft: #38201F;
+    --future:      #7FB0BC;
+    --future-soft: #1C2A2D;
+    --code-bg:     #241E1B;
+    --shadow:      0 1px 2px rgba(0,0,0,.3), 0 10px 30px -14px rgba(0,0,0,.5);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-weight: 450;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: var(--wide); margin: 0 auto; padding: 0 var(--s5); }
+  .col  { max-width: var(--measure); }
+  .col-wide { max-width: 100%; }
+
+  a { color: var(--accent-ink); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--accent-ink) 35%, transparent); }
+  a:hover { border-bottom-color: var(--accent-ink); }
+  a:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; border-radius: 2px; }
+
+  h1, h2, h3 { font-family: "Bricolage Grotesque", "IBM Plex Sans", sans-serif; text-wrap: balance; line-height: 1.12; }
+
+  /* ---------- masthead ---------- */
+  header.masthead {
+    border-bottom: 1px solid var(--rule);
+    background:
+      radial-gradient(120% 140% at 92% -20%, var(--accent-soft) 0%, transparent 55%),
+      var(--surface);
+  }
+  .masthead .wrap { padding-top: var(--s8); padding-bottom: var(--s7); }
+  .eyebrow {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: .72rem; font-weight: 500;
+    letter-spacing: .16em; text-transform: uppercase;
+    color: var(--accent-ink);
+  }
+  h1 {
+    margin: var(--s4) 0 var(--s4);
+    font-size: clamp(2.3rem, 5.4vw, 3.6rem);
+    font-weight: 800;
+    letter-spacing: -0.022em;
+  }
+  .standfirst {
+    max-width: 60ch;
+    font-size: 1.19rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    margin: 0 0 var(--s6);
+  }
+  .metarow {
+    display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5);
+    padding-top: var(--s5);
+    border-top: 1px solid var(--rule);
+    font-size: .9rem;
+  }
+  .metarow div { display: flex; flex-direction: column; gap: 2px; }
+  .metarow dt { color: var(--muted); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; }
+  .metarow dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* ---------- sections ---------- */
+  section { padding: var(--s8) 0; border-bottom: 1px solid var(--rule); }
+  section:last-of-type { border-bottom: 0; }
+  .section-label {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .72rem; font-weight: 500;
+    letter-spacing: .16em; text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: var(--s3);
+  }
+  h2 { margin: 0 0 var(--s4); font-size: clamp(1.55rem, 3.2vw, 2.1rem); font-weight: 600; letter-spacing: -0.015em; }
+  h3 { margin: 0 0 var(--s2); font-size: 1.16rem; font-weight: 600; }
+  p { margin: 0 0 var(--s4); }
+  p.lede { font-size: 1.1rem; color: var(--ink-soft); }
+  strong { font-weight: 600; }
+
+  /* ---------- pipeline diagram ---------- */
+  .pipe {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: var(--s2);
+    margin: var(--s6) 0 var(--s5);
+  }
+  .pipe .stage {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--rule-strong);
+    border-radius: 10px;
+    padding: var(--s3) var(--s3) var(--s4);
+    display: flex; flex-direction: column; gap: var(--s1);
+    box-shadow: var(--shadow);
+  }
+  .pipe .stage .n {
+    font-family: "IBM Plex Mono", monospace; font-size: .68rem;
+    color: var(--muted); letter-spacing: .1em;
+  }
+  .pipe .stage .nm { font-family: "Bricolage Grotesque", sans-serif; font-weight: 600; font-size: .96rem; line-height: 1.15; }
+  .pipe .stage .tc { font-family: "IBM Plex Mono", monospace; font-size: .74rem; color: var(--ink-soft); line-height: 1.4; }
+  .pipe .stage:last-child { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow); }
+  .pipe .stage:not(:last-child)::after {
+    content: "→";
+    position: absolute; right: calc(-1 * var(--s2) - 3px); top: 50%;
+    transform: translateY(-50%);
+    color: var(--rule-strong); font-size: .9rem; z-index: 2;
+  }
+  @media (max-width: 780px) {
+    .pipe { grid-template-columns: 1fr 1fr; }
+    .pipe .stage:not(:last-child)::after { content: none; }
+  }
+  @media (max-width: 460px) {
+    .pipe { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- stage detail blocks ---------- */
+  .stageblock { margin-top: var(--s7); }
+  .stageblock:first-of-type { margin-top: var(--s5); }
+  .stage-head { display: flex; align-items: baseline; gap: var(--s3); margin-bottom: var(--s3); }
+  .stage-head .idx {
+    font-family: "IBM Plex Mono", monospace; font-size: .82rem; font-weight: 500;
+    color: var(--accent-ink); letter-spacing: .06em;
+  }
+
+  /* chips */
+  .chips { display: flex; flex-wrap: wrap; gap: var(--s2); margin: 0 0 var(--s4); padding: 0; list-style: none; }
+  .chip {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .78rem; font-weight: 500;
+    padding: 3px 9px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent-ink);
+    border: 1px solid color-mix(in srgb, var(--accent-ink) 22%, transparent);
+    white-space: nowrap;
+  }
+  .chip .v { opacity: .62; margin-left: 4px; }
+  .chip.plan { background: var(--future-soft); color: var(--future); border-color: color-mix(in srgb, var(--future) 26%, transparent); }
+
+  /* why callout */
+  .why {
+    background: var(--panel);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: var(--s4) var(--s5);
+    margin: var(--s4) 0 0;
+  }
+  .why.plan { border-left-color: var(--future); }
+  .why h4 {
+    margin: 0 0 var(--s2); font-size: .76rem; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted);
+    font-family: "IBM Plex Mono", monospace; font-weight: 500;
+  }
+  .why p { margin: 0 0 var(--s2); font-size: .98rem; }
+  .why p:last-child { margin-bottom: 0; }
+
+  code, .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .9em; }
+  p code, li code, td code {
+    background: var(--code-bg); padding: 1px 5px; border-radius: 4px;
+    border: 1px solid var(--rule); font-size: .86em;
+  }
+
+  ul.clean { margin: 0 0 var(--s4); padding-left: 1.25em; }
+  ul.clean li { margin-bottom: var(--s2); }
+
+  /* future cards */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--s4); margin-top: var(--s5); }
+  .card {
+    background: var(--surface); border: 1px solid var(--rule); border-radius: 12px;
+    padding: var(--s5); box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: var(--s2);
+  }
+  .card .tag {
+    align-self: flex-start;
+    font-family: "IBM Plex Mono", monospace; font-size: .68rem; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--future);
+    background: var(--future-soft); padding: 2px 8px; border-radius: 999px;
+  }
+  .card h3 { margin: 0; }
+  .card p { margin: 0; font-size: .96rem; color: var(--ink-soft); }
+  .card .tradeoff { font-size: .88rem; color: var(--muted); border-top: 1px dashed var(--rule-strong); padding-top: var(--s2); margin-top: var(--s1); }
+
+  /* reference table */
+  .tablewrap { overflow-x: auto; margin-top: var(--s5); border: 1px solid var(--rule); border-radius: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  thead th {
+    text-align: left; padding: var(--s3) var(--s4);
+    background: var(--panel); color: var(--ink-soft);
+    font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 600;
+    font-family: "IBM Plex Mono", monospace;
+    border-bottom: 1px solid var(--rule-strong);
+    white-space: nowrap;
+  }
+  tbody td { padding: var(--s3) var(--s4); border-bottom: 1px solid var(--rule); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody td:nth-child(2) { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+  .layer-pill {
+    display: inline-block; font-size: .74rem; font-family: "IBM Plex Mono", monospace;
+    padding: 1px 7px; border-radius: 5px; background: var(--code-bg); border: 1px solid var(--rule);
+    white-space: nowrap;
+  }
+
+  .writeup {
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: var(--s6);
+  }
+  .writeup h2 { margin-top: 0; }
+  .writeup p { font-size: 1rem; }
+
+  footer {
+    padding: var(--s7) 0 var(--s8);
+    color: var(--muted); font-size: .88rem;
+    border-top: 1px solid var(--rule);
+  }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); justify-content: space-between; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fade { animation: fade .5s ease both; }
+    @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  }
+</style>
+
+<header class="masthead">
+  <div class="wrap fade">
+    <div class="eyebrow">Diploma Project · Computer Engineering</div>
+    <h1>Inside the LGJA Translator</h1>
+    <p class="standfirst">
+      Every technology in the Albanian Sign Language&nbsp;→&nbsp;text translator —
+      what each one does, why it was chosen over the alternatives, and what is
+      planned for the next two phases.
+    </p>
+    <dl class="metarow">
+      <div><dt>Status</dt><dd>Phase&nbsp;A complete</dd></div>
+      <div><dt>Vocabulary</dt><dd>9 signs · 211 clips</dd></div>
+      <div><dt>Signers</dt><dd>1</dd></div>
+      <div><dt>Accuracy</dt><dd>93.8% <span style="font-weight:450;color:var(--muted)">5-fold CV</span></dd></div>
+      <div><dt>Language / runtime</dt><dd>Python 3.12</dd></div>
+    </dl>
+  </div>
+</header>
+
+<main>
+
+  <section>
+    <div class="wrap col">
+      <div class="section-label">The central decision</div>
+      <h2>Landmarks, not pixels</h2>
+      <p class="lede">
+        The whole architecture follows from one methodological choice: the model
+        never sees the camera image.
+      </p>
+      <p>
+        A webcam frame is ~900,000 numbers (640×480×3), most of them irrelevant —
+        your shirt, the wall, the lighting. Training a neural network to read signs
+        straight from pixels needs tens of thousands of labelled videos and still
+        breaks when the background or lighting changes.
+      </p>
+      <p>
+        Instead, a pre-trained hand-tracking model (<strong>MediaPipe Hands</strong>)
+        reduces each frame to <strong>21 skeleton points per hand</strong> — 126
+        numbers total. The recognition model only ever works with this skeleton.
+        It is invariant to what colour your shirt is, needs a few dozen examples
+        per sign instead of thousands, and runs in real time on a laptop CPU.
+        This is the same logic that justifies every other simplification in the
+        project.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap col-wide">
+      <div class="section-label">Data flow</div>
+      <h2>The pipeline</h2>
+      <div class="col"><p>
+        The system is a six-stage pipeline. Camera frames enter on the left; an
+        Albanian sentence comes out on the right. Each stage is one clear job with
+        one primary technology.
+      </p></div>
+
+      <div class="pipe" role="list" aria-label="Six-stage processing pipeline">
+        <div class="stage" role="listitem"><span class="n">01</span><span class="nm">Capture</span><span class="tc">OpenCV</span></div>
+        <div class="stage" role="listitem"><span class="n">02</span><span class="nm">Landmarks</span><span class="tc">MediaPipe Hands</span></div>
+        <div class="stage" role="listitem"><span class="n">03</span><span class="nm">Normalise</span><span class="tc">NumPy</span></div>
+        <div class="stage" role="listitem"><span class="n">04</span><span class="nm">Features</span><span class="tc">NumPy</span></div>
+        <div class="stage" role="listitem"><span class="n">05</span><span class="nm">Classify</span><span class="tc">scikit-learn</span></div>
+        <div class="stage" role="listitem"><span class="n">06</span><span class="nm">Sentence + UI</span><span class="tc">rules · Streamlit</span></div>
+      </div>
+
+      <!-- 01 -->
+      <div class="stageblock col">
+        <div class="stage-head"><span class="idx">01</span><h3>Capture — the video frames</h3></div>
+        <ul class="chips">
+          <li class="chip">OpenCV<span class="v">opencv-contrib-python 4.11</span></li>
+        </ul>
+        <p>
+          OpenCV opens the webcam (built-in or external USB), pulls frames in a
+          loop, mirrors them horizontally so signing feels natural, converts colour
+          from BGR to RGB for MediaPipe, and — in the desktop version — draws the
+          landmark overlay and heads-up display and shows the window. On Windows it
+          uses the <code>CAP_DSHOW</code> backend to avoid a slow camera open and
+          resolution glitches.
+        </p>
+        <div class="why">
+          <h4>Why OpenCV</h4>
+          <p>It is the standard, and MediaPipe expects plain NumPy image arrays,
+          which is exactly what OpenCV produces. No real alternative for local
+          webcam work in Python.</p>
+        </div>
+      </div>
+
+      <!-- 02 -->
+      <div class="stageblock col">
+        <div class="stage-head"><span class="idx">02</span><h3>Landmarks — frame to hand skeleton</h3></div>
+        <ul class="chips">
+          <li class="chip">MediaPipe<span class="v">0.10.14</span></li>
+          <li class="chip">Hands solution</li>
+          <li class="chip">model_complexity 0</li>
+        </ul>
+        <p>
+          MediaPipe Hands is Google's pre-trained hand-tracking pipeline: a palm
+          detector locates hands, then a landmark model returns <strong>21
+          3-D points</strong> per hand (<code>x</code>, <code>y</code> normalised
+          to the frame, <code>z</code> a relative depth), plus a left/right label.
+          Up to two hands are tracked. The project runs it at
+          <code>model_complexity=0</code> (the "lite" model) — roughly twice as
+          fast on CPU with a negligible landmark-quality difference, which is what
+          keeps the real-time loop above ~15&nbsp;fps.
+        </p>
+        <div class="why">
+          <h4>Why this, not a custom model</h4>
+          <p>Re-training a hand detector would be a thesis on its own and needs
+          data the project does not have. MediaPipe is free, offline, runs on
+          CPU, and is already trained on hundreds of thousands of hands.</p>
+          <p><strong>Rejected:</strong> raw-pixel CNN (data-hungry, background
+          sensitive); sensor gloves (not "just a camera", not accessible);
+          cloud vision APIs (need internet, cost money, and none support sign
+          language anyway).</p>
+        </div>
+      </div>
+
+      <!-- 03 -->
+      <div class="stageblock col">
+        <div class="stage-head"><span class="idx">03</span><h3>Normalise — make it position- and distance-proof</h3></div>
+        <ul class="chips">
+          <li class="chip">NumPy<span class="v">1.26.4</span></li>
+        </ul>
+        <p>Raw landmarks depend on where you sit. Three normalisation steps fix that:</p>
+        <ul class="clean">
+          <li><strong>Translation invariance</strong> — every point is measured
+          relative to the wrist, so the sign means the same thing on the left or
+          right of the frame.</li>
+          <li><strong>Scale invariance</strong> — coordinates are divided by the
+          wrist-to-middle-finger distance, so sitting closer or further from the
+          camera produces the same numbers.</li>
+          <li><strong>Consistent hand order</strong> — hands are always sorted
+          left-then-right and packed into fixed slots, so a two-handed sign never
+          has its halves swapped between recordings. Missing hand → zeros.</li>
+        </ul>
+        <p>Output: a fixed <strong>126-number</strong> vector per frame
+        (2 hands × 21 points × 3 coordinates).</p>
+        <div class="why">
+          <h4>Why it matters</h4>
+          <p>Most student projects skip this and get a model that only works at
+          the exact desk distance it was trained at. It is the cheapest large
+          accuracy gain available.</p>
+        </div>
+      </div>
+
+      <!-- 04 -->
+      <div class="stageblock col">
+        <div class="stage-head"><span class="idx">04</span><h3>Features — a whole motion as one vector</h3></div>
+        <ul class="chips">
+          <li class="chip">NumPy</li>
+          <li class="chip">FEATURE_MODE = raw</li>
+        </ul>
+        <p>
+          A sign is a <em>movement</em>, not a pose, so the classifier is fed a
+          short sequence. Each recorded motion is resampled to a fixed
+          <strong>15 frames</strong> (fast and slow performances of the same sign
+          end up the same length), then turned into a model input in one of three
+          selectable ways:
+        </p>
+        <ul class="clean">
+          <li><code>raw</code> — all 15 frames flattened into one 1,890-number
+          vector. <strong>Currently used.</strong> Robust when the live sign
+          boundary is imperfect.</li>
+          <li><code>trajectory</code> — a 504-number summary: start pose, end
+          pose, average speed, total path length of every point. Compact, but
+          fragile at live sign boundaries.</li>
+          <li><code>both</code> — the two concatenated. Best score on clean clips
+          (96.2%); revisited in Phase&nbsp;B.</li>
+        </ul>
+        <div class="why">
+          <h4>Why hand-built features</h4>
+          <p>They let a tiny, fast classical model handle motion. This is the same
+          "reduce the problem to what a small model can learn" trade-off that
+          justified using landmarks over pixels — a documented engineering choice,
+          not a shortcut.</p>
+        </div>
+      </div>
+
+      <!-- 05 -->
+      <div class="stageblock col">
+        <div class="stage-head"><span class="idx">05</span><h3>Classify — vector to sign label</h3></div>
+        <ul class="chips">
+          <li class="chip">scikit-learn<span class="v">1.4.2</span></li>
+          <li class="chip">RandomForest · 200 trees</li>
+          <li class="chip">class_weight balanced</li>
+        </ul>
+        <p>
+          A <strong>Random Forest</strong> — 200 decision trees voting — maps the
+          feature vector to one of the nine signs, or to <code>Background</code>
+          (a deliberate "no sign / resting" class that suppresses false output).
+          <code>class_weight="balanced_subsample"</code> compensates for uneven
+          sample counts. The deployed model is forced to
+          <code>n_jobs=1</code>: for single-frame prediction, thread-pool overhead
+          otherwise doubles latency (70&nbsp;ms → 32&nbsp;ms per call).
+        </p>
+        <p><strong>Live inference</strong> is a sliding window: keep the last 15
+        landmark frames, predict every 4th frame, majority-vote the last 5
+        predictions, accept only if confidence ≥ 0.50, and hold a short cooldown
+        so one sign is not added to the sentence twice.</p>
+        <div class="why">
+          <h4>Why Random Forest, not a neural network — for now</h4>
+          <p>It trains in seconds on a laptop, cannot silently overfit ~25 samples
+          per class the way a small LSTM can, and every decision is explainable.
+          It is the safe baseline that is guaranteed to work before the deadline.
+          An LSTM/GRU comparison is the first task of Phase&nbsp;B.</p>
+          <p><strong>Rejected for now:</strong> Transformer (data-hungry, overkill
+          for this vocabulary size).</p>
+        </div>
+      </div>
+
+      <!-- 06 -->
+      <div class="stageblock col">
+        <div class="stage-head"><span class="idx">06</span><h3>Sentence + interface</h3></div>
+        <ul class="chips">
+          <li class="chip">rule-based realisation</li>
+          <li class="chip">Streamlit<span class="v">1.34</span></li>
+          <li class="chip">OpenCV window</li>
+        </ul>
+        <p>
+          Recognised signs (glosses) are turned into readable Albanian by a small
+          rule layer: collapse repeats, match known multi-sign phrases from a
+          table, apply correct spelling and diacritics
+          (<code>Pershendetje</code> → <code>Përshëndetje</code>). Sign languages
+          are not word-for-word encodings of speech, so full grammar translation
+          is out of scope — this is documented as <em>template-based gloss
+          realisation</em>.
+        </p>
+        <p>Two front-ends share the exact same recognition code:
+        <strong>a Streamlit web page</strong> (the "website", renders proper
+        Albanian, for the demo) and <strong>an OpenCV window</strong> (the
+        reliable fallback, no browser or server).</p>
+        <div class="why">
+          <h4>Why rule-based</h4>
+          <p>For a 9–20 sign vocabulary a phrase table is honest, transparent,
+          and defensible. A learned translation model would need a parallel
+          sign-text corpus that does not exist for Albanian.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap col">
+      <div class="section-label">Supporting tools</div>
+      <h2>Around the pipeline</h2>
+
+      <h3>Training &amp; evaluation</h3>
+      <ul class="chips">
+        <li class="chip">scikit-learn model_selection</li>
+        <li class="chip">pandas<span class="v">2.3.3</span></li>
+        <li class="chip">Matplotlib<span class="v">3.11</span></li>
+        <li class="chip">seaborn<span class="v">0.13</span></li>
+      </ul>
+      <p>
+        <strong>pandas</strong> holds the index of training clips.
+        Evaluation uses <strong>5-fold stratified cross-validation</strong>: with
+        only ~200 clips a single train/test split of ~40 samples is too small to
+        trust, so every clip is scored exactly once by a model that never saw it
+        (<code>cross_val_predict</code>). <strong>Matplotlib</strong> and
+        <strong>seaborn</strong> render the confusion matrices and per-class
+        precision/recall report — the figures that go straight into the thesis.
+      </p>
+
+      <h3>Data collection</h3>
+      <ul class="chips"><li class="chip">OpenCV</li><li class="chip">MediaPipe</li><li class="chip">NumPy .npy files</li></ul>
+      <p>
+        A dedicated recorder: press space, perform a sign, press space, press a
+        label key. Each motion is saved as one <code>.npy</code> array. The
+        sample counter resumes from disk so a new session can never overwrite
+        earlier recordings, and a rebuild script regenerates the index from the
+        files on disk as the single source of truth.
+      </p>
+
+      <h3>Configuration &amp; version control</h3>
+      <ul class="chips"><li class="chip">config.py</li><li class="chip">Git</li><li class="chip">GitHub</li></ul>
+      <p>
+        Every setting — camera index, sequence length, thresholds, feature mode,
+        file paths — lives in one <code>config.py</code>, and all six scripts plus
+        both front-ends read from it, so the recorder, the trainer, and the live
+        translator can never fall out of sync. The project is version-controlled
+        with <strong>Git</strong> and backed up to a private
+        <strong>GitHub</strong> repository.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap col-wide">
+      <div class="section-label">Roadmap</div>
+      <div class="col">
+        <h2>What is planned</h2>
+        <p class="lede">Phase&nbsp;A made the system correct. Phase&nbsp;B makes it
+        good; Phase&nbsp;C makes it defensible.</p>
+      </div>
+
+      <h3 style="margin-top:var(--s6)">Phase&nbsp;B — recognition quality</h3>
+      <div class="cards">
+        <div class="card">
+          <span class="tag">Planned</span>
+          <h3>MediaPipe Pose / Holistic</h3>
+          <p>Add upper-body landmarks so the model knows <em>where</em> on the
+          body a sign is made — location is one of the five phonological
+          parameters of a sign, alongside handshape, movement, orientation and
+          non-manual features.</p>
+          <p class="tradeoff">Trade-off: heavier per-frame; requires re-recording
+          the dataset with the new feature layout.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Planned</span>
+          <h3>TensorFlow / Keras — LSTM or GRU</h3>
+          <p>A recurrent neural network that reads the frame sequence in order,
+          trained and compared head-to-head against the Random Forest. The
+          comparison itself is thesis material.</p>
+          <p class="tradeoff">Trade-off: needs more data and careful
+          regularisation to beat the baseline at this dataset size.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Planned</span>
+          <h3>Data augmentation</h3>
+          <p>Synthetically expand the dataset: time-warp (slower/faster),
+          small rotations, scale and position jitter, coordinate noise. Multiplies
+          the effective number of training examples.</p>
+          <p class="tradeoff">Trade-off: mirroring must be used carefully — it
+          swaps handedness and can change a directional sign's meaning.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Planned</span>
+          <h3>Expanded dataset</h3>
+          <p>Grow from 9 signs to 15–20, at ~40 clips each, with deliberate
+          variation in speed and position so the model generalises.</p>
+          <p class="tradeoff">Vocabulary source: the official
+          <span class="mono">gjshsh.al</span> dictionary.</p>
+        </div>
+      </div>
+
+      <h3 style="margin-top:var(--s7)">Phase&nbsp;C — completeness &amp; defense</h3>
+      <div class="cards">
+        <div class="card">
+          <span class="tag">Planned</span>
+          <h3>Text → sign (reference-clip playback)</h3>
+          <p>The reverse direction: type Albanian, play the recorded reference
+          clips for each word back to back. Known as concatenative synthesis.</p>
+          <p class="tradeoff">Chosen over a rigged 3-D avatar (HamNoSys / SiGML),
+          which is a full separate research project.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Optional</span>
+          <h3>streamlit-webrtc</h3>
+          <p>Run the camera in the visitor's browser instead of on the server, so
+          the site could be deployed at a public URL rather than only demoed
+          locally.</p>
+          <p class="tradeoff">Trade-off: adds <span class="mono">aiortc</span> /
+          <span class="mono">av</span> dependencies and threading complexity;
+          only if time allows.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Planned</span>
+          <h3>Evaluation suite</h3>
+          <p>Latency profiling (per-stage milliseconds), ablation studies
+          (with/without location, Random Forest vs LSTM, feature modes), and an
+          honest signer-independence analysis.</p>
+          <p class="tradeoff">Produces the numbers and charts the committee will
+          ask for.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap col-wide">
+      <div class="section-label">Reference</div>
+      <div class="col"><h2>Full technology list</h2></div>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>Technology</th><th>Version</th><th>Layer</th><th>Purpose</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Python</td><td>3.12.0</td><td><span class="layer-pill">language</span></td><td>Implementation language and runtime</td></tr>
+            <tr><td>OpenCV <span class="mono" style="color:var(--muted)">(opencv-contrib-python)</span></td><td>4.11.0</td><td><span class="layer-pill">capture / UI</span></td><td>Webcam I/O, frame processing, desktop window &amp; overlay</td></tr>
+            <tr><td>MediaPipe</td><td>0.10.14</td><td><span class="layer-pill">vision</span></td><td>Pre-trained hand landmark detection (21 points/hand)</td></tr>
+            <tr><td>NumPy</td><td>1.26.4</td><td><span class="layer-pill">math</span></td><td>Landmark normalisation, feature vectors, <code>.npy</code> dataset storage</td></tr>
+            <tr><td>scikit-learn</td><td>1.4.2</td><td><span class="layer-pill">ML</span></td><td>Random Forest classifier, cross-validation, metrics</td></tr>
+            <tr><td>pandas</td><td>2.3.3</td><td><span class="layer-pill">data</span></td><td>Training-clip index</td></tr>
+            <tr><td>Matplotlib</td><td>3.11.1</td><td><span class="layer-pill">eval</span></td><td>Confusion-matrix and report figures</td></tr>
+            <tr><td>seaborn</td><td>0.13.2</td><td><span class="layer-pill">eval</span></td><td>Heatmap styling for the confusion matrix</td></tr>
+            <tr><td>Streamlit</td><td>1.34.0</td><td><span class="layer-pill">web UI</span></td><td>Browser front-end for the live demo</td></tr>
+            <tr><td>Git + GitHub</td><td>—</td><td><span class="layer-pill">infra</span></td><td>Version control and off-machine backup</td></tr>
+            <tr><td>TensorFlow / Keras</td><td>planned</td><td><span class="layer-pill">ML · Phase B</span></td><td>LSTM / GRU sequence model for comparison</td></tr>
+            <tr><td>MediaPipe Pose / Holistic</td><td>planned</td><td><span class="layer-pill">vision · Phase B</span></td><td>Body landmarks for sign location</td></tr>
+            <tr><td>streamlit-webrtc</td><td>optional</td><td><span class="layer-pill">web · Phase C</span></td><td>In-browser camera for public deployment</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap col">
+      <div class="writeup">
+        <div class="section-label">For your write-up</div>
+        <h2>One paragraph you can adapt</h2>
+        <p>
+          The translator is built as a landmark-based recognition pipeline in
+          Python. Rather than classifying raw video, each frame is reduced to a
+          normalised 21-point hand skeleton using Google's pre-trained MediaPipe
+          Hands model; this makes the system invariant to background, clothing and
+          camera distance, and reduces the data requirement from thousands of
+          videos to a few dozen examples per sign. A fixed-length window of these
+          skeletons is classified by a Random Forest into one of nine Albanian
+          signs or a background class, with sliding-window smoothing and a
+          confidence threshold for real-time use. Recognised signs are assembled
+          into Albanian text by a rule-based realisation layer. The model was
+          evaluated with 5-fold stratified cross-validation, achieving 93.8%
+          accuracy on a single-signer dataset of 211 clips — a proof-of-concept
+          whose main limitations (single signer, isolated signs, small vocabulary,
+          location information not yet modelled) are addressed in the planned
+          Phase B.
+        </p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>LGJA Translator — Gjuha e Shenjave Shqipe → Albanian text</span>
+    <span><a href="https://github.com/KimberliGjergjani111/SLT">github.com/KimberliGjergjani111/SLT</a></span>
+  </div>
+</footer>
