@@ -1,19 +1,21 @@
 """
 Streamlit website for the LGJA translator (local demo).
 
-Runs the SAME segment-then-classify recognition as 04_realtime_translator.py -
-both share lgja_recognizer.py so they can't drift apart. The camera is opened
-on the machine running Streamlit, so use this on your own laptop during the
-defense (`streamlit run app.py`). Real browser-camera deployment is a Phase C
-upgrade (streamlit-webrtc).
+Runs the SAME sliding-window recognition logic as 04_realtime_translator.py, in
+a browser page. The camera is opened on the machine running Streamlit, so use
+this on your own laptop during the defense (`streamlit run app.py`). Real
+browser-camera deployment is a Phase C upgrade (streamlit-webrtc).
 
-Tips: sit back so head + hands both fit; avoid a bright window behind you; sign
-one word, pause (or lower your hand), then the next.
+Tips: sit back so head + hands both fit; avoid a bright window behind you; watch
+the HAND indicator - it must be green while you sign.
 """
 
+import math
 import pickle
+from collections import Counter, deque
 
 import cv2
+import numpy as np
 import streamlit as st
 import mediapipe.python.solutions.hands as mp_hands
 import mediapipe.python.solutions.drawing_utils as mp_drawing
@@ -21,13 +23,15 @@ import mediapipe.python.solutions.drawing_styles as mp_drawing_styles
 
 import config
 from lgja_features import extract_frame_features
-from lgja_recognizer import SignSegmenter, classify_motion, is_accepted
+from lgja_sequence_features import sequence_to_features
 from gloss_to_sentence import glosses_to_sentence
+
+VOTE_MIN = max(2, math.ceil(config.SMOOTHING_WINDOW * 0.6))
 
 st.set_page_config(page_title="Albanian Sign Language Translator", layout="wide")
 st.title("🇦🇱 Përkthyes i Gjuhës së Shenjave Shqipe (LGJA)")
-st.caption("Bëj një shenjë, ndalo pak (ose ule dorën), pastaj shenjën tjetër. "
-           "Njohja ndodh një herë për çdo shenjë të përfunduar.")
+st.caption("Sliding-window sign recognition. Sit back so your hands are in frame, "
+           "sign at a steady pace, pause briefly between signs.")
 
 
 @st.cache_resource
@@ -51,53 +55,51 @@ model = load_model()
 hands = get_hands()
 
 ss = st.session_state
-if "seg" not in ss:
-    ss.seg = SignSegmenter()
+ss.setdefault("buffer", deque(maxlen=config.SEQUENCE_LENGTH))
+ss.setdefault("recent", deque(maxlen=config.SMOOTHING_WINDOW))
 ss.setdefault("glosses", [])
 ss.setdefault("last_added", None)
+ss.setdefault("cooldown_at", -10 ** 9)
 ss.setdefault("frame_i", 0)
-ss.setdefault("last_finalized_at", -10 ** 9)
-ss.setdefault("result", ("-", "off"))  # (text, kind) kind in off|ok|reject|short
+ss.setdefault("top", ("-", 0.0))
 
 with st.sidebar:
-    st.header("Cilësimet")
-    camera_index = st.number_input("Indeksi i kamerës", 0, 5, int(config.CAMERA_INDEX))
-    if st.button("Pastro fjalinë"):
+    st.header("Settings")
+    conf_threshold = st.slider("Confidence threshold", 0.0, 1.0,
+                               float(config.CONFIDENCE_THRESHOLD), 0.05)
+    camera_index = st.number_input("Camera index", 0, 5, int(config.CAMERA_INDEX))
+    show_sentence = st.checkbox("Build Albanian sentence", value=True)
+    if st.button("Clear sentence"):
         ss.glosses, ss.last_added = [], None
     st.divider()
-    st.caption("Klasat e modelit: " + ", ".join(map(str, model.classes_)))
-    st.caption(f"Prag pranimi: {config.ACCEPT_THRESHOLD:.2f} · Prag diference: {config.MARGIN_THRESHOLD:.2f}")
+    st.caption("Model classes: " + ", ".join(map(str, model.classes_)))
 
 col_cam, col_info = st.columns([2, 1])
 with col_cam:
-    run = st.checkbox("Ndiz kamerën", value=False)
+    run = st.checkbox("Start camera", value=False)
     frame_slot = st.empty()
 with col_info:
-    state_slot = st.empty()
-    result_slot = st.empty()
+    hand_slot = st.empty()
+    guess_slot = st.empty()
+    conf_slot = st.empty()
     st.divider()
-    st.subheader("Shenjat e njohura")
+    st.subheader("Recognised signs")
     gloss_slot = st.empty()
-    st.subheader("Fjalia")
+    st.subheader("Sentence")
     sentence_slot = st.empty()
 
 
-def render_info(state_txt):
-    state_slot.caption(state_txt)
-    text, kind = ss.result
-    if kind == "ok":
-        result_slot.success(text)
-    elif kind == "reject":
-        result_slot.warning(text)
-    elif kind == "short":
-        result_slot.caption(text)
-    else:
-        result_slot.info(text)
+def render_info(has_hand):
+    label, conf = ss.top
+    hand_slot.markdown(f"**HAND:** {':green[YES]' if has_hand else ':red[NO]'}")
+    guess_slot.metric("Guess", label)
+    conf_slot.progress(min(max(conf, 0.0), 1.0), text=f"Confidence {conf*100:.0f}%")
     gloss_slot.write(" · ".join(ss.glosses) or "—")
-    sentence_slot.info(glosses_to_sentence(ss.glosses) or "—")
+    sentence_slot.info(glosses_to_sentence(ss.glosses) or "—") if show_sentence \
+        else sentence_slot.write("(off)")
 
 
-render_info("kamera fikur")
+render_info(False)
 
 if run:
     cam_arg = (int(camera_index), cv2.CAP_DSHOW) if config.USE_DIRECTSHOW else (int(camera_index),)
@@ -106,12 +108,12 @@ if run:
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, config.FRAME_HEIGHT)
 
     if not cap.isOpened():
-        st.error(f"Nuk hapet kamera me indeks {camera_index}. Provo një indeks tjetër majtas.")
+        st.error(f"Cannot open camera index {camera_index}. Try another index in the sidebar.")
     else:
         while run and cap.isOpened():
             ok, frame = cap.read()
             if not ok:
-                st.error("Humbi lidhja me kamerën.")
+                st.error("Lost the camera feed.")
                 break
 
             frame = cv2.flip(frame, 1)
@@ -119,7 +121,6 @@ if run:
             has_hand = bool(results.multi_hand_landmarks)
             ss.frame_i += 1
 
-            feat = None
             if has_hand:
                 for lm in results.multi_hand_landmarks:
                     mp_drawing.draw_landmarks(
@@ -127,35 +128,35 @@ if run:
                         mp_drawing_styles.get_default_hand_landmarks_style(),
                         mp_drawing_styles.get_default_hand_connections_style(),
                     )
-                feat = extract_frame_features(results.multi_hand_landmarks, results.multi_handedness)
+                ss.buffer.append(
+                    extract_frame_features(results.multi_hand_landmarks,
+                                           results.multi_handedness)
+                )
+            else:
+                ss.buffer.clear()
+                ss.recent.clear()
+                ss.top = ("-", 0.0)
 
-            finished = ss.seg.update(has_hand, feat)
+            if len(ss.buffer) == config.SEQUENCE_LENGTH and \
+                    ss.frame_i % config.PREDICT_EVERY_N_FRAMES == 0:
+                x = sequence_to_features(list(ss.buffer)).reshape(1, -1)
+                proba = model.predict_proba(x)[0]
+                k = int(np.argmax(proba))
+                label, conf = str(model.classes_[k]), float(proba[k])
+                ss.top = (label, conf)
 
-            if finished and (ss.frame_i - ss.last_finalized_at) > config.FINALIZE_DEBOUNCE_FRAMES:
-                out = classify_motion(model, ss.seg.motion)
-                ss.last_finalized_at = ss.frame_i
-                if out is None:
-                    ss.result = ("Lëvizje shumë e shkurtër.", "short")
+                if conf >= conf_threshold and label != config.BACKGROUND_LABEL:
+                    ss.recent.append(label)
+                    cand, votes = Counter(ss.recent).most_common(1)[0]
+                    if votes >= VOTE_MIN and cand != ss.last_added and \
+                            (ss.frame_i - ss.cooldown_at) > config.WORD_COOLDOWN_FRAMES:
+                        ss.glosses.append(cand)
+                        ss.last_added = cand
+                        ss.cooldown_at = ss.frame_i
                 else:
-                    label, p1, margin = out
-                    if is_accepted(label, p1, margin):
-                        ss.result = (f"{label}  ·  besueshmëri {p1*100:.0f}%  ·  diferencë {margin*100:.0f}%", "ok")
-                        if label != ss.last_added:
-                            ss.glosses.append(label)
-                            ss.last_added = label
-                    elif label == config.BACKGROUND_LABEL:
-                        ss.result = ("Nuk u njoh asnjë shenjë (background).", "reject")
-                    else:
-                        ss.result = (f"E pasigurt — ngjan me '{label}' por jo mjaftueshëm "
-                                     f"(besueshmëri {p1*100:.0f}%, diferencë {margin*100:.0f}%).", "reject")
-                ss.seg.reset()
-            elif finished:
-                ss.seg.reset()
-
-            state_txt = (f"po shenjohet... {len(ss.seg.motion)} kuadro" if (has_hand and ss.seg.moved_enough)
-                         else "dora gati — fillo shenjën" if has_hand else "s'ka dorë në kuadër")
+                    ss.recent.clear()
 
             frame_slot.image(frame, channels="BGR", use_container_width=True)
-            render_info(state_txt)
+            render_info(has_hand)
 
         cap.release()
