@@ -75,12 +75,36 @@ FRAME_FEATURES = 126
 #   "both"       -> concatenate the two.
 FEATURE_MODE = "raw"
 
-# Real-time inference behaviour (sliding-window continuous prediction)
-PREDICT_EVERY_N_FRAMES = 4          # run the model every N frames, not every frame
-CONFIDENCE_THRESHOLD = 0.50         # below this -> "not sure", ignore
-SMOOTHING_WINDOW = 5                # majority vote over the last N predictions
-MIN_FRAMES_PER_GESTURE = 6          # ignore blips shorter than this
-WORD_COOLDOWN_FRAMES = 15           # don't add the same word twice within this many frames
+# --------------------------------------------------------------------------- #
+# Real-time inference behaviour                                                #
+# --------------------------------------------------------------------------- #
+# The live translator uses SEGMENT-then-classify (the same boundary logic the
+# data was recorded with): collect frames while the hand is signing, then make
+# ONE prediction when the sign ends. This is far more stable than predicting
+# continuously on a sliding window - no flickering between labels.
+#
+# A sign ends when EITHER the hand leaves the frame, OR the hand goes still
+# (you can keep it up and just pause between signs).
+
+MIN_FRAMES_PER_GESTURE   = 6     # ignore motions shorter than this (blips)
+MAX_FRAMES_PER_GESTURE   = 60    # safety cap on a single motion buffer
+HAND_ABSENT_FRAMES       = 4     # hand gone this many frames -> sign finished
+STILL_FRAMES             = 7     # hand barely moving this many frames -> finished
+STILL_EPS                = 0.014 # mean per-frame landmark change below this = "still"
+MOTION_TRIM_FRAC         = 0.12  # drop this fraction off each end (hand entering/leaving)
+FINALIZE_DEBOUNCE_FRAMES = 8     # min frames between two committed signs
+
+# Acceptance test for a finished motion. BOTH must pass, or it is rejected as
+# "?" / background and nothing is added to the sentence:
+ACCEPT_THRESHOLD = 0.55   # top class probability must be at least this
+MARGIN_THRESHOLD = 0.18   # (top prob - 2nd prob) must be at least this
+                          # -> an unknown sign makes the model "torn" (small margin)
+
+# Kept for reference / the old sliding-window path
+CONFIDENCE_THRESHOLD = ACCEPT_THRESHOLD
+PREDICT_EVERY_N_FRAMES = 4
+SMOOTHING_WINDOW = 5
+WORD_COOLDOWN_FRAMES = 15
 
 # Label used for "no sign / resting / random movement".
 BACKGROUND_LABEL = "Background"
