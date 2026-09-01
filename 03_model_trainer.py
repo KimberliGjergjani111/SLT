@@ -33,8 +33,10 @@ from lgja_sequence_features import FEATURE_VECTOR_LENGTH, sequence_to_features
 
 
 def build_model():
+    # 200 trees keeps real-time predict_proba fast on a laptop with negligible
+    # accuracy cost vs 400 at this dataset size.
     return RandomForestClassifier(
-        n_estimators=400,
+        n_estimators=200,
         max_depth=None,
         min_samples_leaf=1,
         max_features="sqrt",
@@ -106,6 +108,9 @@ def main():
     # ---- Deployed model: refit on ALL data ------------------------------- #
     final = build_model()
     final.fit(X, y)
+    # For single-sample real-time predict, thread-pool overhead (n_jobs=-1)
+    # more than doubles latency. Force serial prediction in the deployed model.
+    final.n_jobs = 1
 
     with open(config.MODEL_FILE, "wb") as f:
         pickle.dump(final, f)

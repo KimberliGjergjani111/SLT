@@ -13,6 +13,7 @@ import config
 hands = mp_hands.Hands(
     static_image_mode=False,
     max_num_hands=config.MAX_NUM_HANDS,
+    model_complexity=config.HAND_MODEL_COMPLEXITY,
     min_detection_confidence=config.MIN_DETECTION_CONFIDENCE,
     min_tracking_confidence=config.MIN_TRACKING_CONFIDENCE,
 )

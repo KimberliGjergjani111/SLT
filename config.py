@@ -49,6 +49,9 @@ FRAME_HEIGHT = 480
 MAX_NUM_HANDS = 2
 MIN_DETECTION_CONFIDENCE = 0.6
 MIN_TRACKING_CONFIDENCE = 0.6
+# 0 = lite (much faster on CPU, fine for landmarks), 1 = full. Use 0 for
+# real-time on a laptop; the data collector can stay on whatever you trained with.
+HAND_MODEL_COMPLEXITY = 0
 
 # --------------------------------------------------------------------------- #
 # Sequence model                                                               #
@@ -73,7 +76,7 @@ FRAME_FEATURES = 126
 FEATURE_MODE = "raw"
 
 # Real-time inference behaviour (sliding-window continuous prediction)
-PREDICT_EVERY_N_FRAMES = 3          # run the model every N frames, not every frame
+PREDICT_EVERY_N_FRAMES = 4          # run the model every N frames, not every frame
 CONFIDENCE_THRESHOLD = 0.50         # below this -> "not sure", ignore
 SMOOTHING_WINDOW = 5                # majority vote over the last N predictions
 MIN_FRAMES_PER_GESTURE = 6          # ignore blips shorter than this

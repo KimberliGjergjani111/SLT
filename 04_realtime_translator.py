@@ -38,6 +38,14 @@ from gloss_to_sentence import translate_glosses_to_sentence
 
 VOTE_MIN = max(2, math.ceil(config.SMOOTHING_WINDOW * 0.6))
 
+# OpenCV's built-in font is ASCII only (renders 'ë' as '??'). Strip diacritics
+# for the window HUD; the Streamlit app shows proper Albanian.
+_ASCII = str.maketrans("ëËçÇ", "eEcC")
+
+
+def ascii_safe(text):
+    return text.translate(_ASCII)
+
 
 def load_model():
     with open(config.MODEL_FILE, "rb") as f:
@@ -51,6 +59,7 @@ def main():
     hands = mp_hands.Hands(
         static_image_mode=False,
         max_num_hands=config.MAX_NUM_HANDS,
+        model_complexity=config.HAND_MODEL_COMPLEXITY,
         min_detection_confidence=config.MIN_DETECTION_CONFIDENCE,
         min_tracking_confidence=config.MIN_TRACKING_CONFIDENCE,
     )
@@ -130,7 +139,7 @@ def main():
                     (0, 255, 0) if has_hand else (0, 0, 255), 1, cv2.LINE_AA)
         cv2.putText(frame, f"guess: {top_label} {top_conf*100:3.0f}%   stable: {stable_label}",
                     (12, 50), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2, cv2.LINE_AA)
-        sentence = translate_glosses_to_sentence(glosses) or "[standing by]"
+        sentence = ascii_safe(translate_glosses_to_sentence(glosses)) or "[standing by]"
         cv2.putText(frame, sentence[:58], (12, 82), cv2.FONT_HERSHEY_SIMPLEX, 0.62,
                     (0, 255, 0), 2, cv2.LINE_AA)
         cv2.putText(frame, "c=clear  backspace=undo  q=quit", (12, 102),
