@@ -1,0 +1,737 @@
+<title>Brenda Përkthyesit LGJA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;450;500;600&display=swap">
+
+<style>
+  :root {
+    --ground:      #FAF7F6;
+    --surface:     #FFFFFF;
+    --panel:       #F1ECE9;
+    --ink:         #211C1B;
+    --ink-soft:    #4A423F;
+    --muted:       #7C726D;
+    --rule:        #E5DCD8;
+    --rule-strong: #D3C7C1;
+    --accent:      #A81D2E;
+    --accent-ink:  #A81D2E;
+    --accent-soft: #F5E2E3;
+    --future:      #34565F;
+    --future-soft: #E2ECED;
+    --code-bg:     #F3EEEB;
+    --shadow:      0 1px 2px rgba(33,28,27,.04), 0 8px 24px -12px rgba(33,28,27,.12);
+
+    --measure: 68ch;
+    --wide: 1000px;
+
+    --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
+    --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:      #161211;
+      --surface:     #1E1917;
+      --panel:       #221C1A;
+      --ink:         #ECE3E0;
+      --ink-soft:    #C4B8B3;
+      --muted:       #9A8D88;
+      --rule:        #332B28;
+      --rule-strong: #453B37;
+      --accent:      #EC5C70;
+      --accent-ink:  #F07E8D;
+      --accent-soft: #38201F;
+      --future:      #7FB0BC;
+      --future-soft: #1C2A2D;
+      --code-bg:     #241E1B;
+      --shadow:      0 1px 2px rgba(0,0,0,.3), 0 10px 30px -14px rgba(0,0,0,.5);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:      #161211;
+    --surface:     #1E1917;
+    --panel:       #221C1A;
+    --ink:         #ECE3E0;
+    --ink-soft:    #C4B8B3;
+    --muted:       #9A8D88;
+    --rule:        #332B28;
+    --rule-strong: #453B37;
+    --accent:      #EC5C70;
+    --accent-ink:  #F07E8D;
+    --accent-soft: #38201F;
+    --future:      #7FB0BC;
+    --future-soft: #1C2A2D;
+    --code-bg:     #241E1B;
+    --shadow:      0 1px 2px rgba(0,0,0,.3), 0 10px 30px -14px rgba(0,0,0,.5);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-weight: 450;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: var(--wide); margin: 0 auto; padding: 0 var(--s5); }
+  .col  { max-width: var(--measure); }
+  .col-wide { max-width: 100%; }
+
+  a { color: var(--accent-ink); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--accent-ink) 35%, transparent); }
+  a:hover { border-bottom-color: var(--accent-ink); }
+  a:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; border-radius: 2px; }
+
+  h1, h2, h3 { font-family: "Bricolage Grotesque", "IBM Plex Sans", sans-serif; text-wrap: balance; line-height: 1.12; }
+
+  /* ---------- masthead ---------- */
+  header.masthead {
+    border-bottom: 1px solid var(--rule);
+    background:
+      radial-gradient(120% 140% at 92% -20%, var(--accent-soft) 0%, transparent 55%),
+      var(--surface);
+  }
+  .masthead .wrap { padding-top: var(--s8); padding-bottom: var(--s7); }
+  .eyebrow {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: .72rem; font-weight: 500;
+    letter-spacing: .16em; text-transform: uppercase;
+    color: var(--accent-ink);
+  }
+  h1 {
+    margin: var(--s4) 0 var(--s4);
+    font-size: clamp(2.3rem, 5.4vw, 3.6rem);
+    font-weight: 800;
+    letter-spacing: -0.022em;
+  }
+  .standfirst {
+    max-width: 60ch;
+    font-size: 1.19rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    margin: 0 0 var(--s6);
+  }
+  .metarow {
+    display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5);
+    padding-top: var(--s5);
+    border-top: 1px solid var(--rule);
+    font-size: .9rem;
+  }
+  .metarow div { display: flex; flex-direction: column; gap: 2px; }
+  .metarow dt { color: var(--muted); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; }
+  .metarow dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* ---------- sections ---------- */
+  section { padding: var(--s8) 0; border-bottom: 1px solid var(--rule); }
+  section:last-of-type { border-bottom: 0; }
+  .section-label {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .72rem; font-weight: 500;
+    letter-spacing: .16em; text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: var(--s3);
+  }
+  h2 { margin: 0 0 var(--s4); font-size: clamp(1.55rem, 3.2vw, 2.1rem); font-weight: 600; letter-spacing: -0.015em; }
+  h3 { margin: 0 0 var(--s2); font-size: 1.16rem; font-weight: 600; }
+  p { margin: 0 0 var(--s4); }
+  p.lede { font-size: 1.1rem; color: var(--ink-soft); }
+  strong { font-weight: 600; }
+
+  /* ---------- pipeline diagram ---------- */
+  .pipe {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: var(--s2);
+    margin: var(--s6) 0 var(--s5);
+  }
+  .pipe .stage {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--rule-strong);
+    border-radius: 10px;
+    padding: var(--s3) var(--s3) var(--s4);
+    display: flex; flex-direction: column; gap: var(--s1);
+    box-shadow: var(--shadow);
+  }
+  .pipe .stage .n {
+    font-family: "IBM Plex Mono", monospace; font-size: .68rem;
+    color: var(--muted); letter-spacing: .1em;
+  }
+  .pipe .stage .nm { font-family: "Bricolage Grotesque", sans-serif; font-weight: 600; font-size: .96rem; line-height: 1.15; }
+  .pipe .stage .tc { font-family: "IBM Plex Mono", monospace; font-size: .74rem; color: var(--ink-soft); line-height: 1.4; }
+  .pipe .stage:last-child { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow); }
+  .pipe .stage:not(:last-child)::after {
+    content: "→";
+    position: absolute; right: calc(-1 * var(--s2) - 3px); top: 50%;
+    transform: translateY(-50%);
+    color: var(--rule-strong); font-size: .9rem; z-index: 2;
+  }
+  @media (max-width: 780px) {
+    .pipe { grid-template-columns: 1fr 1fr; }
+    .pipe .stage:not(:last-child)::after { content: none; }
+  }
+  @media (max-width: 460px) {
+    .pipe { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- stage detail blocks ---------- */
+  .stageblock { margin-top: var(--s7); }
+  .stageblock:first-of-type { margin-top: var(--s5); }
+  .stage-head { display: flex; align-items: baseline; gap: var(--s3); margin-bottom: var(--s3); }
+  .stage-head .idx {
+    font-family: "IBM Plex Mono", monospace; font-size: .82rem; font-weight: 500;
+    color: var(--accent-ink); letter-spacing: .06em;
+  }
+
+  /* chips */
+  .chips { display: flex; flex-wrap: wrap; gap: var(--s2); margin: 0 0 var(--s4); padding: 0; list-style: none; }
+  .chip {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .78rem; font-weight: 500;
+    padding: 3px 9px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent-ink);
+    border: 1px solid color-mix(in srgb, var(--accent-ink) 22%, transparent);
+    white-space: nowrap;
+  }
+  .chip .v { opacity: .62; margin-left: 4px; }
+  .chip.plan { background: var(--future-soft); color: var(--future); border-color: color-mix(in srgb, var(--future) 26%, transparent); }
+
+  /* why callout */
+  .why {
+    background: var(--panel);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: var(--s4) var(--s5);
+    margin: var(--s4) 0 0;
+  }
+  .why.plan { border-left-color: var(--future); }
+  .why h4 {
+    margin: 0 0 var(--s2); font-size: .76rem; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted);
+    font-family: "IBM Plex Mono", monospace; font-weight: 500;
+  }
+  .why p { margin: 0 0 var(--s2); font-size: .98rem; }
+  .why p:last-child { margin-bottom: 0; }
+
+  code, .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .9em; }
+  p code, li code, td code {
+    background: var(--code-bg); padding: 1px 5px; border-radius: 4px;
+    border: 1px solid var(--rule); font-size: .86em;
+  }
+
+  ul.clean { margin: 0 0 var(--s4); padding-left: 1.25em; }
+  ul.clean li { margin-bottom: var(--s2); }
+
+  /* future cards */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--s4); margin-top: var(--s5); }
+  .card {
+    background: var(--surface); border: 1px solid var(--rule); border-radius: 12px;
+    padding: var(--s5); box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: var(--s2);
+  }
+  .card .tag {
+    align-self: flex-start;
+    font-family: "IBM Plex Mono", monospace; font-size: .68rem; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--future);
+    background: var(--future-soft); padding: 2px 8px; border-radius: 999px;
+  }
+  .card h3 { margin: 0; }
+  .card p { margin: 0; font-size: .96rem; color: var(--ink-soft); }
+  .card .tradeoff { font-size: .88rem; color: var(--muted); border-top: 1px dashed var(--rule-strong); padding-top: var(--s2); margin-top: var(--s1); }
+
+  /* reference table */
+  .tablewrap { overflow-x: auto; margin-top: var(--s5); border: 1px solid var(--rule); border-radius: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  thead th {
+    text-align: left; padding: var(--s3) var(--s4);
+    background: var(--panel); color: var(--ink-soft);
+    font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 600;
+    font-family: "IBM Plex Mono", monospace;
+    border-bottom: 1px solid var(--rule-strong);
+    white-space: nowrap;
+  }
+  tbody td { padding: var(--s3) var(--s4); border-bottom: 1px solid var(--rule); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody td:nth-child(2) { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+  .layer-pill {
+    display: inline-block; font-size: .74rem; font-family: "IBM Plex Mono", monospace;
+    padding: 1px 7px; border-radius: 5px; background: var(--code-bg); border: 1px solid var(--rule);
+    white-space: nowrap;
+  }
+
+  .writeup {
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: var(--s6);
+  }
+  .writeup h2 { margin-top: 0; }
+  .writeup p { font-size: 1rem; }
+
+  footer {
+    padding: var(--s7) 0 var(--s8);
+    color: var(--muted); font-size: .88rem;
+    border-top: 1px solid var(--rule);
+  }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); justify-content: space-between; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fade { animation: fade .5s ease both; }
+    @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  }
+</style>
+
+<header class="masthead">
+  <div class="wrap fade" lang="sq">
+    <div class="eyebrow">Punim Diplome · Inxhinieri Kompjuterike</div>
+    <h1>Brenda Përkthyesit LGJA</h1>
+    <p class="standfirst">
+      Çdo teknologji në përkthyesin nga Gjuha e Shenjave Shqipe në&nbsp;tekst —
+      çfarë bën secila, pse u zgjodh para alternativave, dhe çfarë është
+      planifikuar për dy fazat e ardhshme.
+    </p>
+    <dl class="metarow">
+      <div><dt>Statusi</dt><dd>Faza&nbsp;A e përfunduar</dd></div>
+      <div><dt>Fjalori</dt><dd>9 shenja · 211 klipe</dd></div>
+      <div><dt>Shenjues</dt><dd>1</dd></div>
+      <div><dt>Saktësia</dt><dd>93.8% <span style="font-weight:450;color:var(--muted)">validim 5-fish</span></dd></div>
+      <div><dt>Gjuha / mjedisi</dt><dd>Python 3.12</dd></div>
+    </dl>
+  </div>
+</header>
+
+<main lang="sq">
+
+  <section>
+    <div class="wrap col">
+      <div class="section-label">Vendimi qendror</div>
+      <h2>Pika referimi, jo piksele</h2>
+      <p class="lede">
+        E gjithë arkitektura rrjedh nga një zgjedhje metodologjike: modeli nuk e
+        sheh kurrë imazhin e kamerës.
+      </p>
+      <p>
+        Një kuadër nga kamera është ~900,000 numra (640×480×3), shumica prej tyre
+        të parëndësishëm — bluza jote, muri, ndriçimi. Trajnimi i një rrjeti
+        nervor për të lexuar shenjat drejtpërdrejt nga pikselet kërkon dhjetëra
+        mijëra video të etiketuara dhe prapëseprapë dështon kur ndryshon sfondi
+        ose ndriçimi.
+      </p>
+      <p>
+        Në vend të kësaj, një model i para-trajnuar për ndjekjen e duarve
+        (<strong>MediaPipe Hands</strong>) e redukton çdo kuadër në
+        <strong>21 pika skeleti për dorë</strong> — gjithsej 126 numra. Modeli i
+        njohjes punon vetëm me këtë skelet. Ai është i pandjeshëm ndaj ngjyrës së
+        bluzës sate, kërkon disa dhjetëra shembuj për shenjë në vend të mijërave,
+        dhe funksionon në kohë reale në një procesor laptopi. Kjo është e njëjta
+        logjikë që justifikon çdo thjeshtim tjetër në projekt.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap col-wide">
+      <div class="section-label">Rrjedha e të dhënave</div>
+      <h2>Zinxhiri i përpunimit</h2>
+      <div class="col"><p>
+        Sistemi është një zinxhir përpunimi me gjashtë faza. Kuadrot e kamerës
+        hyjnë majtas; një fjali shqip del djathtas. Çdo fazë është një detyrë e
+        qartë me një teknologji kryesore.
+      </p></div>
+
+      <div class="pipe" role="list" aria-label="Zinxhir përpunimi me gjashtë faza">
+        <div class="stage" role="listitem"><span class="n">01</span><span class="nm">Kapja</span><span class="tc">OpenCV</span></div>
+        <div class="stage" role="listitem"><span class="n">02</span><span class="nm">Pikat</span><span class="tc">MediaPipe Hands</span></div>
+        <div class="stage" role="listitem"><span class="n">03</span><span class="nm">Normalizimi</span><span class="tc">NumPy</span></div>
+        <div class="stage" role="listitem"><span class="n">04</span><span class="nm">Karakteristikat</span><span class="tc">NumPy</span></div>
+        <div class="stage" role="listitem"><span class="n">05</span><span class="nm">Klasifikimi</span><span class="tc">scikit-learn</span></div>
+        <div class="stage" role="listitem"><span class="n">06</span><span class="nm">Fjalia + Ndërfaqja</span><span class="tc">rregulla · Streamlit</span></div>
+      </div>
+
+      <!-- 01 -->
+      <div class="stageblock col">
+        <div class="stage-head"><span class="idx">01</span><h3>Kapja — kuadrot e videos</h3></div>
+        <ul class="chips">
+          <li class="chip">OpenCV<span class="v">opencv-contrib-python 4.11</span></li>
+        </ul>
+        <p>
+          OpenCV e hap kamerën (të brendshme ose të jashtme USB), tërheq kuadrot
+          në një cikël, i pasqyron horizontalisht që shenjimi të ndihet i
+          natyrshëm, konverton ngjyrën nga BGR në RGB për MediaPipe, dhe — në
+          versionin desktop — vizaton mbishtresën e pikave dhe panelin informativ
+          dhe shfaq dritaren. Në Windows përdor backend-in <code>CAP_DSHOW</code>
+          për të shmangur hapjen e ngadaltë të kamerës dhe defektet e rezolucionit.
+        </p>
+        <div class="why">
+          <h4>Pse OpenCV</h4>
+          <p>Është standardi, dhe MediaPipe pret vargje imazhesh NumPy — pikërisht
+          ajo që prodhon OpenCV. Nuk ka alternativë reale për punën me kamerë
+          lokale në Python.</p>
+        </div>
+      </div>
+
+      <!-- 02 -->
+      <div class="stageblock col">
+        <div class="stage-head"><span class="idx">02</span><h3>Pikat — nga kuadri te skeleti i dorës</h3></div>
+        <ul class="chips">
+          <li class="chip">MediaPipe<span class="v">0.10.14</span></li>
+          <li class="chip">zgjidhja Hands</li>
+          <li class="chip">model_complexity 0</li>
+        </ul>
+        <p>
+          MediaPipe Hands është zinxhiri i para-trajnuar i Google për ndjekjen e
+          duarve: një detektor pëllëmbe lokalizon duart, pastaj një model pikash
+          kthen <strong>21 pika 3-D</strong> për dorë (<code>x</code>,
+          <code>y</code> të normalizuara sipas kuadrit, <code>z</code> një thellësi
+          relative), plus një etiketë majtas/djathtas. Ndiqen deri në dy duar.
+          Projekti e ekzekuton me <code>model_complexity=0</code> (modeli
+          &laquo;lite&raquo;) — rreth dy herë më i shpejtë në CPU me një ndryshim
+          të papërfillshëm në cilësinë e pikave, gjë që e mban ciklin në kohë
+          reale mbi ~15&nbsp;fps.
+        </p>
+        <div class="why">
+          <h4>Pse kjo, jo një model i personalizuar</h4>
+          <p>Ri-trajnimi i një detektori duarsh do të ishte një punim diplome më
+          vete dhe kërkon të dhëna që projekti nuk i ka. MediaPipe është falas,
+          offline, punon në CPU, dhe është tashmë i trajnuar mbi qindra mijëra
+          duar.</p>
+          <p><strong>Të refuzuara:</strong> CNN mbi piksele të papërpunuar (i
+          uritur për të dhëna, i ndjeshëm ndaj sfondit); doreza me sensorë (jo
+          &laquo;vetëm një kamerë&raquo;, jo e aksesueshme); API vizioni në re
+          (kërkojnë internet, kushtojnë para, dhe asnjë nuk mbështet gjuhën e
+          shenjave gjithsesi).</p>
+        </div>
+      </div>
+
+      <!-- 03 -->
+      <div class="stageblock col">
+        <div class="stage-head"><span class="idx">03</span><h3>Normalizimi — i papërshkueshëm nga pozicioni dhe distanca</h3></div>
+        <ul class="chips">
+          <li class="chip">NumPy<span class="v">1.26.4</span></li>
+        </ul>
+        <p>Pikat e papërpunuara varen nga vendi ku ulesh. Tri hapa normalizimi e zgjidhin këtë:</p>
+        <ul class="clean">
+          <li><strong>Pavarësia nga zhvendosja</strong> — çdo pikë matet në raport
+          me kyçin e dorës, kështu që shenja ka të njëjtin kuptim majtas ose
+          djathtas në kuadër.</li>
+          <li><strong>Pavarësia nga shkalla</strong> — koordinatat pjesëtohen me
+          distancën kyç–gishti i mesëm, kështu që ulja më afër ose më larg kamerës
+          prodhon të njëjtët numra.</li>
+          <li><strong>Renditje e qëndrueshme e duarve</strong> — duart renditen
+          gjithmonë majtas-pastaj-djathtas dhe vendosen në pozicione fikse, kështu
+          që një shenjë me dy duar nuk i ka kurrë gjysmat e ndërruara mes
+          regjistrimeve. Dorë që mungon → zero.</li>
+        </ul>
+        <p>Rezultati: një vektor fiks prej <strong>126 numrash</strong> për kuadër
+        (2 duar × 21 pika × 3 koordinata).</p>
+        <div class="why">
+          <h4>Pse ka rëndësi</h4>
+          <p>Shumica e projekteve studentore e anashkalojnë këtë dhe marrin një
+          model që funksionon vetëm në distancën e saktë të tavolinës ku u
+          trajnua. Është përmirësimi më i lirë i madh i saktësisë që ekziston.</p>
+        </div>
+      </div>
+
+      <!-- 04 -->
+      <div class="stageblock col">
+        <div class="stage-head"><span class="idx">04</span><h3>Karakteristikat — një lëvizje e tërë si një vektor</h3></div>
+        <ul class="chips">
+          <li class="chip">NumPy</li>
+          <li class="chip">FEATURE_MODE = raw</li>
+        </ul>
+        <p>
+          Një shenjë është një <em>lëvizje</em>, jo një pozë, kështu që
+          klasifikuesit i jepet një sekuencë e shkurtër. Çdo lëvizje e regjistruar
+          rikampionohet në <strong>15 kuadro fikse</strong> (interpretimet e
+          shpejta dhe të ngadalta të së njëjtës shenjë përfundojnë me të njëjtën
+          gjatësi), pastaj shndërrohet në hyrje modeli në një nga tri mënyra të
+          zgjedhshme:
+        </p>
+        <ul class="clean">
+          <li><code>raw</code> — të 15 kuadrot të rrafshuara në një vektor prej
+          1,890 numrash. <strong>Aktualisht në përdorim.</strong> I qëndrueshëm
+          kur kufiri i shenjës në kohë reale nuk është i përsosur.</li>
+          <li><code>trajectory</code> — një përmbledhje prej 504 numrash: poza
+          fillestare, poza përfundimtare, shpejtësia mesatare, gjatësia totale e
+          rrugës së çdo pike. Kompakte, por e brishtë në kufijtë e shenjave.</li>
+          <li><code>both</code> — të dyja të bashkuara. Rezultati më i mirë mbi
+          klipe të pastra (96.2%); rishikohet në Fazën&nbsp;B.</li>
+        </ul>
+        <div class="why">
+          <h4>Pse karakteristika të ndërtuara me dorë</h4>
+          <p>Ato lejojnë një model klasik të vogël e të shpejtë të përballojë
+          lëvizjen. Është e njëjta zgjedhje &laquo;reduktoje problemin në atë që
+          një model i vogël mund të mësojë&raquo; që justifikoi përdorimin e
+          pikave para pikselave — një zgjedhje inxhinierike e dokumentuar, jo një
+          shkurtore.</p>
+        </div>
+      </div>
+
+      <!-- 05 -->
+      <div class="stageblock col">
+        <div class="stage-head"><span class="idx">05</span><h3>Klasifikimi — nga vektori te etiketa e shenjës</h3></div>
+        <ul class="chips">
+          <li class="chip">scikit-learn<span class="v">1.4.2</span></li>
+          <li class="chip">RandomForest · 200 pemë</li>
+          <li class="chip">class_weight balanced</li>
+        </ul>
+        <p>
+          Një <strong>Random Forest</strong> — 200 pemë vendimi që votojnë — e
+          lidh vektorin e karakteristikave me një nga nëntë shenjat, ose me
+          <code>Background</code> (një klasë e qëllimshme &laquo;pa shenjë / në
+          pushim&raquo; që shtyp rezultatin e rremë).
+          <code>class_weight="balanced_subsample"</code> kompenson numrat e
+          pabarabartë të mostrave. Modeli i vendosur detyrohet në
+          <code>n_jobs=1</code>: për parashikimin e një kuadri të vetëm,
+          mbingarkesa e pishinës së fijeve përndryshe e dyfishon vonesën
+          (70&nbsp;ms → 32&nbsp;ms për thirrje).
+        </p>
+        <p><strong>Njohja në kohë reale</strong> është një dritare rrëshqitëse:
+        mbaj 15 kuadrot e fundit të pikave, parashiko çdo kuadër të 4-t, voto
+        shumicën e 5 parashikimeve të fundit, prano vetëm nëse besueshmëria
+        ≥&nbsp;0.50, dhe mbaj një ndalesë të shkurtër që një shenjë të mos shtohet
+        dy herë në fjali.</p>
+        <div class="why">
+          <h4>Pse Random Forest, jo një rrjet nervor — për tani</h4>
+          <p>Trajnohet për sekonda në një laptop, nuk mund të mbi-përshtatet në
+          heshtje ndaj ~25 mostrave për klasë ashtu si mund të bëjë një LSTM i
+          vogël, dhe çdo vendim është i shpjegueshëm. Është baza e sigurt që
+          garantohet se do të funksionojë para afatit. Krahasimi me LSTM/GRU është
+          detyra e parë e Fazës&nbsp;B.</p>
+          <p><strong>Të refuzuara për tani:</strong> Transformer (i uritur për të
+          dhëna, i tepërt për këtë madhësi fjalori).</p>
+        </div>
+      </div>
+
+      <!-- 06 -->
+      <div class="stageblock col">
+        <div class="stage-head"><span class="idx">06</span><h3>Fjalia + ndërfaqja</h3></div>
+        <ul class="chips">
+          <li class="chip">realizim me rregulla</li>
+          <li class="chip">Streamlit<span class="v">1.34</span></li>
+          <li class="chip">dritare OpenCV</li>
+        </ul>
+        <p>
+          Shenjat e njohura (glosat) shndërrohen në shqip të lexueshëm nga një
+          shtresë e vogël rregullash: bashko përsëritjet, përputh fraza të njohura
+          me shumë shenja nga një tabelë, apliko drejtshkrimin dhe shenjat
+          diakritike të sakta (<code>Pershendetje</code> →
+          <code>Përshëndetje</code>). Gjuhët e shenjave nuk janë kodime
+          fjalë-për-fjalë të të folurit, kështu që përkthimi i plotë gramatikor
+          është jashtë fushëveprimit — kjo dokumentohet si <em>realizim glosash i
+          bazuar në shabllone</em>.
+        </p>
+        <p>Dy ndërfaqe ndajnë saktësisht të njëjtin kod njohjeje: <strong>një faqe
+        web Streamlit</strong> (&laquo;faqja&raquo;, jep shqip të saktë, për
+        demonstrimin) dhe <strong>një dritare OpenCV</strong> (rezerva e
+        besueshme, pa shfletues ose server).</p>
+        <div class="why">
+          <h4>Pse i bazuar në rregulla</h4>
+          <p>Për një fjalor 9–20 shenjash një tabelë frazash është e ndershme,
+          transparente dhe e mbrojtshme. Një model përkthimi i mësuar do të
+          kërkonte një korpus paralel shenjë-tekst që nuk ekziston për shqipen.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap col">
+      <div class="section-label">Mjetet mbështetëse</div>
+      <h2>Rreth zinxhirit</h2>
+
+      <h3>Trajnimi dhe vleftësimi</h3>
+      <ul class="chips">
+        <li class="chip">scikit-learn model_selection</li>
+        <li class="chip">pandas<span class="v">2.3.3</span></li>
+        <li class="chip">Matplotlib<span class="v">3.11</span></li>
+        <li class="chip">seaborn<span class="v">0.13</span></li>
+      </ul>
+      <p>
+        <strong>pandas</strong> mban indeksin e klipeve të trajnimit. Vleftësimi
+        përdor <strong>validim të kryqëzuar 5-fish të stratifikuar</strong>: me
+        vetëm ~200 klipe një ndarje e vetme trajnim/test prej ~40 mostrash është
+        shumë e vogël për t'u besuar, kështu që çdo klip vlerësohet saktësisht një
+        herë nga një model që nuk e ka parë kurrë (<code>cross_val_predict</code>).
+        <strong>Matplotlib</strong> dhe <strong>seaborn</strong> vizatojnë
+        matricat e konfuzionit dhe raportin e preçizionit/rikthimit për çdo klasë
+        — figurat që shkojnë drejtpërdrejt në punim.
+      </p>
+
+      <h3>Mbledhja e të dhënave</h3>
+      <ul class="chips"><li class="chip">OpenCV</li><li class="chip">MediaPipe</li><li class="chip">skedarë .npy NumPy</li></ul>
+      <p>
+        Një regjistrues i dedikuar: shtyp hapësirën, kryej një shenjë, shtyp
+        hapësirën, shtyp një tast etiketimi. Çdo lëvizje ruhet si një varg
+        <code>.npy</code>. Numëruesi i mostrave vazhdon nga disku, kështu që një
+        seancë e re nuk mund të mbishkruajë kurrë regjistrimet e mëparshme, dhe
+        një skript rindërtimi e rigjeneron indeksin nga skedarët në disk si burimi
+        i vetëm i së vërtetës.
+      </p>
+
+      <h3>Konfigurimi dhe kontrolli i versioneve</h3>
+      <ul class="chips"><li class="chip">config.py</li><li class="chip">Git</li><li class="chip">GitHub</li></ul>
+      <p>
+        Çdo cilësim — indeksi i kamerës, gjatësia e sekuencës, pragjet, mënyra e
+        karakteristikave, rrugët e skedarëve — jeton në një <code>config.py</code>
+        të vetëm, dhe të gjashtë skriptet plus të dyja ndërfaqet lexojnë prej tij,
+        kështu që regjistruesi, trajnuesi dhe përkthyesi në kohë reale nuk mund të
+        dalin kurrë jashtë sinkronizimit. Projekti kontrollohet me
+        <strong>Git</strong> dhe ruhet në një depo private <strong>GitHub</strong>.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap col-wide">
+      <div class="section-label">Harta e rrugës</div>
+      <div class="col">
+        <h2>Çfarë është planifikuar</h2>
+        <p class="lede">Faza&nbsp;A e bëri sistemin të saktë. Faza&nbsp;B e bën
+        atë të mirë; Faza&nbsp;C e bën të mbrojtshëm.</p>
+      </div>
+
+      <h3 style="margin-top:var(--s6)">Faza&nbsp;B — cilësia e njohjes</h3>
+      <div class="cards">
+        <div class="card">
+          <span class="tag">Planifikuar</span>
+          <h3>MediaPipe Pose / Holistic</h3>
+          <p>Shto pikat e trupit të sipërm që modeli të dijë <em>ku</em> në trup
+          bëhet një shenjë — vendndodhja është një nga pesë parametrat fonologjikë
+          të një shenje, krahas formës së dorës, lëvizjes, orientimit dhe tipareve
+          jomanuale.</p>
+          <p class="tradeoff">Kompromis: më i rëndë për çdo kuadër; kërkon
+          ri-regjistrimin e të dhënave me strukturën e re të karakteristikave.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Planifikuar</span>
+          <h3>TensorFlow / Keras — LSTM ose GRU</h3>
+          <p>Një rrjet nervor rekurrent që lexon sekuencën e kuadrove me radhë, i
+          trajnuar dhe krahasuar drejtpërdrejt me Random Forest. Vetë krahasimi
+          është material për punimin.</p>
+          <p class="tradeoff">Kompromis: kërkon më shumë të dhëna dhe rregullarizim
+          të kujdesshëm për ta tejkaluar bazën në këtë madhësi të dhënash.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Planifikuar</span>
+          <h3>Augmentimi i të dhënave</h3>
+          <p>Zgjero në mënyrë sintetike të dhënat: shtrembërim kohor (më
+          ngadalë/më shpejt), rrotullime të vogla, luhatje shkalle dhe pozicioni,
+          zhurmë koordinatash. Shumëfishon numrin efektiv të shembujve të
+          trajnimit.</p>
+          <p class="tradeoff">Kompromis: pasqyrimi duhet përdorur me kujdes — ai
+          ndërron dorën dhe mund të ndryshojë kuptimin e një shenje drejtimore.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Planifikuar</span>
+          <h3>Zgjerimi i fjalorit</h3>
+          <p>Rrit nga 9 shenja në 15–20, me ~40 klipe secila, me variacion të
+          qëllimshëm në shpejtësi dhe pozicion që modeli të përgjithësojë.</p>
+          <p class="tradeoff">Burimi i fjalorit: fjalori zyrtar
+          <span class="mono">gjshsh.al</span>.</p>
+        </div>
+      </div>
+
+      <h3 style="margin-top:var(--s7)">Faza&nbsp;C — plotësia dhe mbrojtja</h3>
+      <div class="cards">
+        <div class="card">
+          <span class="tag">Planifikuar</span>
+          <h3>Tekst → shenjë (luajtje klipesh referencë)</h3>
+          <p>Kahu i kundërt: shkruaj shqip, luaj klipet referencë të regjistruara
+          për çdo fjalë njëra pas tjetrës. Njihet si sintezë përmes bashkimit.</p>
+          <p class="tradeoff">Zgjedhur para një avatari 3-D të animueshëm
+          (HamNoSys / SiGML), i cili është një projekt kërkimor më vete.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Opsionale</span>
+          <h3>streamlit-webrtc</h3>
+          <p>Ekzekuto kamerën në shfletuesin e vizitorit në vend të serverit,
+          kështu që faqja mund të vendosej në një URL publike në vend që të
+          demonstrohej vetëm lokalisht.</p>
+          <p class="tradeoff">Kompromis: shton varësitë
+          <span class="mono">aiortc</span> / <span class="mono">av</span> dhe
+          kompleksitetin e fijeve; vetëm nëse lejon koha.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Planifikuar</span>
+          <h3>Grupi i vleftësimit</h3>
+          <p>Matje e vonesës (milisekonda për çdo fazë), studime ablacioni (me/pa
+          vendndodhje, Random Forest kundër LSTM, mënyrat e karakteristikave), dhe
+          një analizë e ndershme e pavarësisë nga shenjuesi.</p>
+          <p class="tradeoff">Prodhon numrat dhe grafikët që komisioni do të
+          kërkojë.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap col-wide">
+      <div class="section-label">Referencë</div>
+      <div class="col"><h2>Lista e plotë e teknologjive</h2></div>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>Teknologjia</th><th>Versioni</th><th>Shtresa</th><th>Qëllimi</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Python</td><td>3.12.0</td><td><span class="layer-pill">gjuhë</span></td><td>Gjuha e implementimit dhe mjedisi i ekzekutimit</td></tr>
+            <tr><td>OpenCV <span class="mono" style="color:var(--muted)">(opencv-contrib-python)</span></td><td>4.11.0</td><td><span class="layer-pill">kapje / UI</span></td><td>Hyrje/dalje e kamerës, përpunim kuadrosh, dritare desktop dhe mbishtresë</td></tr>
+            <tr><td>MediaPipe</td><td>0.10.14</td><td><span class="layer-pill">vizion</span></td><td>Detektim i para-trajnuar i pikave të dorës (21 pika/dorë)</td></tr>
+            <tr><td>NumPy</td><td>1.26.4</td><td><span class="layer-pill">matematikë</span></td><td>Normalizim pikash, vektorë karakteristikash, ruajtje e të dhënave <code>.npy</code></td></tr>
+            <tr><td>scikit-learn</td><td>1.4.2</td><td><span class="layer-pill">ML</span></td><td>Klasifikues Random Forest, validim i kryqëzuar, metrika</td></tr>
+            <tr><td>pandas</td><td>2.3.3</td><td><span class="layer-pill">të dhëna</span></td><td>Indeksi i klipeve të trajnimit</td></tr>
+            <tr><td>Matplotlib</td><td>3.11.1</td><td><span class="layer-pill">vleftësim</span></td><td>Figurat e matricës së konfuzionit dhe raportit</td></tr>
+            <tr><td>seaborn</td><td>0.13.2</td><td><span class="layer-pill">vleftësim</span></td><td>Stilizimi i hartës termike për matricën e konfuzionit</td></tr>
+            <tr><td>Streamlit</td><td>1.34.0</td><td><span class="layer-pill">ndërfaqe web</span></td><td>Ndërfaqja në shfletues për demonstrimin e drejtpërdrejtë</td></tr>
+            <tr><td>Git + GitHub</td><td>—</td><td><span class="layer-pill">infra</span></td><td>Kontroll versionesh dhe kopje rezervë jashtë makinës</td></tr>
+            <tr><td>TensorFlow / Keras</td><td>e planifikuar</td><td><span class="layer-pill">ML · Faza B</span></td><td>Model sekuence LSTM / GRU për krahasim</td></tr>
+            <tr><td>MediaPipe Pose / Holistic</td><td>e planifikuar</td><td><span class="layer-pill">vizion · Faza B</span></td><td>Pikat e trupit për vendndodhjen e shenjës</td></tr>
+            <tr><td>streamlit-webrtc</td><td>opsionale</td><td><span class="layer-pill">web · Faza C</span></td><td>Kamerë brenda shfletuesit për vendosje publike</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap col">
+      <div class="writeup">
+        <div class="section-label">Për punimin tënd</div>
+        <h2>Një paragraf që mund ta përshtatësh</h2>
+        <p>
+          Përkthyesi është ndërtuar si një zinxhir njohjeje i bazuar në pika
+          referimi në Python. Në vend që të klasifikojë video të papërpunuar, çdo
+          kuadër reduktohet në një skelet dore të normalizuar prej 21 pikash duke
+          përdorur modelin e para-trajnuar MediaPipe Hands të Google; kjo e bën
+          sistemin të pandjeshëm ndaj sfondit, veshjes dhe distancës së kamerës,
+          dhe e redukton kërkesën për të dhëna nga mijëra video në disa dhjetëra
+          shembuj për shenjë. Një dritare me gjatësi fikse e këtyre skeleteve
+          klasifikohet nga një Random Forest në një nga nëntë shenjat shqipe ose
+          një klasë sfondi, me zbutje me dritare rrëshqitëse dhe një prag
+          besueshmërie për përdorim në kohë reale. Shenjat e njohura montohen në
+          tekst shqip nga një shtresë realizimi e bazuar në rregulla. Modeli u
+          vleftësua me validim të kryqëzuar 5-fish të stratifikuar, duke arritur
+          93.8% saktësi mbi një grup të dhënash me një shenjues të vetëm prej 211
+          klipesh — një provë koncepti, kufizimet kryesore të së cilës (një
+          shenjues i vetëm, shenja të izoluara, fjalor i vogël, informacioni i
+          vendndodhjes ende i pamodeluar) adresohen në Fazën&nbsp;B të planifikuar.
+        </p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer lang="sq">
+  <div class="wrap">
+    <span>LGJA Translator — Gjuha e Shenjave Shqipe → tekst shqip</span>
+    <span><a href="https://github.com/KimberliGjergjani111/SLT">github.com/KimberliGjergjani111/SLT</a></span>
+  </div>
+</footer>
