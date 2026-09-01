@@ -63,12 +63,21 @@ SEQUENCE_LENGTH = 15
 # Defined in lgja_features.TOTAL_FEATURES - kept here only for reference.
 FRAME_FEATURES = 126
 
-# Real-time inference behaviour
+# How a resampled (SEQUENCE_LENGTH, FRAME_FEATURES) motion becomes the model
+# input vector:
+#   "raw"        -> flatten all frames (SEQUENCE_LENGTH * FRAME_FEATURES). Robust
+#                   to imperfect live segmentation; this is the proven baseline.
+#   "trajectory" -> start/end/velocity/path summary (4 * FRAME_FEATURES). Lower
+#                   dimensional, but fragile at live sign boundaries. Phase B.
+#   "both"       -> concatenate the two.
+FEATURE_MODE = "raw"
+
+# Real-time inference behaviour (sliding-window continuous prediction)
 PREDICT_EVERY_N_FRAMES = 3          # run the model every N frames, not every frame
-CONFIDENCE_THRESHOLD = 0.60         # below this -> "not sure", ignore
-SMOOTHING_WINDOW = 7                # majority vote over the last N predictions
+CONFIDENCE_THRESHOLD = 0.50         # below this -> "not sure", ignore
+SMOOTHING_WINDOW = 5                # majority vote over the last N predictions
 MIN_FRAMES_PER_GESTURE = 6          # ignore blips shorter than this
-WORD_COOLDOWN_FRAMES = 20           # don't add the same word twice within this many frames
+WORD_COOLDOWN_FRAMES = 15           # don't add the same word twice within this many frames
 
 # Label used for "no sign / resting / random movement".
 BACKGROUND_LABEL = "Background"

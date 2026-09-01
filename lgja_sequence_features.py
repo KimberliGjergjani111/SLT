@@ -22,9 +22,14 @@ import config
 
 SEQUENCE_LENGTH = config.SEQUENCE_LENGTH
 FRAME_FEATURES = config.FRAME_FEATURES  # 126, from lgja_features.TOTAL_FEATURES
+FEATURE_MODE = config.FEATURE_MODE
 
-# start + end + mean_velocity + path_length, each FRAME_FEATURES long
-FEATURE_VECTOR_LENGTH = 4 * FRAME_FEATURES
+_LENGTHS = {
+    "raw": SEQUENCE_LENGTH * FRAME_FEATURES,
+    "trajectory": 4 * FRAME_FEATURES,
+    "both": SEQUENCE_LENGTH * FRAME_FEATURES + 4 * FRAME_FEATURES,
+}
+FEATURE_VECTOR_LENGTH = _LENGTHS[FEATURE_MODE]
 
 
 def pad_or_truncate_sequence(frames, target_len=SEQUENCE_LENGTH):
@@ -87,7 +92,13 @@ def sequence_to_features(raw_frames_or_sequence):
     Accepts either a raw list of per-frame feature vectors (variable length,
     as collected live) or an already-resampled (SEQUENCE_LENGTH, FRAME_FEATURES)
     array (as loaded from a .npy file). Returns the FEATURE_VECTOR_LENGTH model
-    input vector.
+    input vector, per config.FEATURE_MODE.
     """
     seq = pad_or_truncate_sequence(raw_frames_or_sequence, SEQUENCE_LENGTH)
-    return extract_trajectory_features(seq)
+    flat = seq.flatten().astype(np.float32)
+    if FEATURE_MODE == "raw":
+        return flat
+    traj = extract_trajectory_features(seq)
+    if FEATURE_MODE == "trajectory":
+        return traj
+    return np.concatenate([flat, traj]).astype(np.float32)

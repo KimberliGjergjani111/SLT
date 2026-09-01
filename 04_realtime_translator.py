@@ -4,17 +4,25 @@ Real-time LGJA translator (OpenCV window version).
 This is the reliable fallback for your defense - no browser, no web server, just
 a window. app.py is the same logic wrapped in a website.
 
-SEGMENTATION (matches how the data was collected):
-  raise hand -> sign -> lower / remove hand
-The moment your hand leaves the frame for a few frames, the accumulated motion
-is classified as ONE sign and appended to the sentence. Sign isolated signs
-with a short pause between them.
+HOW IT RECOGNISES (sliding-window continuous, the proven approach):
+  While your hand is visible, the last SEQUENCE_LENGTH frames are kept in a
+  buffer and the model is run every few frames. Predictions are majority-voted
+  over a short window; a stable, confident, non-Background prediction is
+  appended to the sentence (with a cooldown so one sign isn't added twice).
+  When your hand leaves the frame the buffer resets - that is the word break.
+
+TIPS FOR IT TO WORK
+  * Sit back far enough that your head AND hands fit in the frame.
+  * Avoid a bright window directly behind you - backlight makes MediaPipe lose
+    the hand (watch the "HAND" indicator: it must say YES while you sign).
+  * Sign at a steady pace, pause briefly between signs.
 
 Keys:  c = clear sentence   BACKSPACE = delete last word   q / ESC = quit
 """
 
+import math
 import time
-from collections import deque
+from collections import Counter, deque
 
 import cv2
 import numpy as np
@@ -28,7 +36,7 @@ from lgja_features import extract_frame_features
 from lgja_sequence_features import sequence_to_features
 from gloss_to_sentence import translate_glosses_to_sentence
 
-HAND_ABSENT_FRAMES_TO_FINALIZE = 5
+VOTE_MIN = max(2, math.ceil(config.SMOOTHING_WINDOW * 0.6))
 
 
 def load_model():
@@ -56,12 +64,16 @@ def main():
               f"Set $env:LGJA_CAMERA to 0 or 1.")
         return
 
-    motion_frames = []
-    absent_count = 0
+    frame_buffer = deque(maxlen=config.SEQUENCE_LENGTH)
+    recent = deque(maxlen=config.SMOOTHING_WINDOW)
     glosses = []
-    last_sign = "-"
-    last_conf = 0.0
-    fps_t, fps = time.time(), 0.0
+    last_added = None
+    cooldown_at = -10 ** 9
+    frame_i = 0
+
+    top_label, top_conf = "-", 0.0
+    stable_label = "-"
+    fps, fps_t = 0.0, time.time()
 
     while cap.isOpened():
         ok, frame = cap.read()
@@ -70,55 +82,69 @@ def main():
         frame = cv2.flip(frame, 1)
         results = hands.process(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
         has_hand = bool(results.multi_hand_landmarks)
+        frame_i += 1
 
         if has_hand:
-            absent_count = 0
             for lm in results.multi_hand_landmarks:
                 mp_drawing.draw_landmarks(
                     frame, lm, mp_hands.HAND_CONNECTIONS,
                     mp_drawing_styles.get_default_hand_landmarks_style(),
                     mp_drawing_styles.get_default_hand_connections_style(),
                 )
-            motion_frames.append(
+            frame_buffer.append(
                 extract_frame_features(results.multi_hand_landmarks, results.multi_handedness)
             )
         else:
-            absent_count += 1
-            if motion_frames and absent_count >= HAND_ABSENT_FRAMES_TO_FINALIZE:
-                if len(motion_frames) >= config.MIN_FRAMES_PER_GESTURE:
-                    feats = sequence_to_features(motion_frames).reshape(1, -1)
-                    proba = model.predict_proba(feats)[0]
-                    i = int(np.argmax(proba))
-                    label, conf = model.classes_[i], float(proba[i])
-                    last_sign, last_conf = label, conf
-                    if conf >= config.CONFIDENCE_THRESHOLD and label != config.BACKGROUND_LABEL:
-                        if not glosses or glosses[-1] != label:
-                            glosses.append(label)
-                motion_frames = []
+            frame_buffer.clear()
+            recent.clear()
+            top_label, top_conf, stable_label = "-", 0.0, "-"
+
+        # ---- sliding-window inference ---- #
+        if len(frame_buffer) == config.SEQUENCE_LENGTH and frame_i % config.PREDICT_EVERY_N_FRAMES == 0:
+            x = sequence_to_features(list(frame_buffer)).reshape(1, -1)
+            proba = model.predict_proba(x)[0]
+            k = int(np.argmax(proba))
+            top_label, top_conf = str(model.classes_[k]), float(proba[k])
+
+            if top_conf >= config.CONFIDENCE_THRESHOLD and top_label != config.BACKGROUND_LABEL:
+                recent.append(top_label)
+                cand, votes = Counter(recent).most_common(1)[0]
+                if votes >= VOTE_MIN:
+                    stable_label = cand
+                    if cand != last_added and (frame_i - cooldown_at) > config.WORD_COOLDOWN_FRAMES:
+                        glosses.append(cand)
+                        last_added = cand
+                        cooldown_at = frame_i
+            else:
+                recent.clear()
+                stable_label = "-"
 
         # ---- HUD ---- #
         now = time.time()
-        fps = 0.9 * fps + 0.1 * (1.0 / max(now - fps_t, 1e-6))
+        fps = 0.9 * fps + 0.1 / max(now - fps_t, 1e-6)
         fps_t = now
 
-        cv2.rectangle(frame, (0, 0), (config.FRAME_WIDTH, 100), (15, 15, 15), -1)
-        rec = f"capturing {len(motion_frames)}" if motion_frames else "waiting for hand"
-        cv2.putText(frame, f"{rec}   {fps:4.1f} fps", (12, 24),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.55, (200, 200, 200), 1, cv2.LINE_AA)
-        cv2.putText(frame, f"last sign: {last_sign} ({last_conf*100:.0f}%)", (12, 52),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 255), 2, cv2.LINE_AA)
+        cv2.rectangle(frame, (0, 0), (config.FRAME_WIDTH, 108), (15, 15, 15), -1)
+        hud = f"HAND: {'YES' if has_hand else 'NO ':<3}  buf {len(frame_buffer):2d}/{config.SEQUENCE_LENGTH}  {fps:4.1f}fps"
+        cv2.putText(frame, hud, (12, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.5,
+                    (0, 255, 0) if has_hand else (0, 0, 255), 1, cv2.LINE_AA)
+        cv2.putText(frame, f"guess: {top_label} {top_conf*100:3.0f}%   stable: {stable_label}",
+                    (12, 50), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2, cv2.LINE_AA)
         sentence = translate_glosses_to_sentence(glosses) or "[standing by]"
-        cv2.putText(frame, sentence[:60], (12, 84),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2, cv2.LINE_AA)
+        cv2.putText(frame, sentence[:58], (12, 82), cv2.FONT_HERSHEY_SIMPLEX, 0.62,
+                    (0, 255, 0), 2, cv2.LINE_AA)
+        cv2.putText(frame, "c=clear  backspace=undo  q=quit", (12, 102),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.4, (150, 150, 150), 1, cv2.LINE_AA)
 
         cv2.imshow("LGJA Real-Time Translator", frame)
         key = cv2.waitKey(1) & 0xFF
         if key in (ord('q'), 27):
             break
         if key == ord('c'):
-            glosses, motion_frames = [], []
-        if key == 8 and glosses:  # BACKSPACE
+            glosses, last_added = [], None
+        if key == 8 and glosses:
             glosses.pop()
+            last_added = glosses[-1] if glosses else None
 
     cap.release()
     cv2.destroyAllWindows()
