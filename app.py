@@ -95,8 +95,10 @@ def render_info(has_hand):
     guess_slot.metric("Guess", label)
     conf_slot.progress(min(max(conf, 0.0), 1.0), text=f"Confidence {conf*100:.0f}%")
     gloss_slot.write(" · ".join(ss.glosses) or "—")
-    sentence_slot.info(glosses_to_sentence(ss.glosses) or "—") if show_sentence \
-        else sentence_slot.write("(off)")
+    if show_sentence:
+        sentence_slot.info(glosses_to_sentence(ss.glosses) or "—")
+    else:
+        sentence_slot.write("(off)")
 
 
 render_info(False)
@@ -156,7 +158,7 @@ if run:
                 else:
                     ss.recent.clear()
 
-            frame_slot.image(frame, channels="BGR", use_container_width=True)
+            frame_slot.image(frame, channels="BGR", use_column_width=True)
             render_info(has_hand)
 
         cap.release()
