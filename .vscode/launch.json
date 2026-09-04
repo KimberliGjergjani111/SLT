@@ -1,0 +1,26 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "1. Hand tracking test",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/01_hand_tracking_test.py",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "2. Data collector",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/02_data_collector.py",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "4. Realtime translator",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/04_realtime_translator.py",
+      "console": "integratedTerminal"
+    }
+  ]
+}

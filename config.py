@@ -35,7 +35,7 @@ SIGN_CLIPS_DIR = os.path.join(PROJECT_ROOT, "data", "sign_clips")
 # 0 = built-in laptop webcam, 1 = external USB camera. Override with the
 # LGJA_CAMERA environment variable without editing code:
 #   PS>  $env:LGJA_CAMERA = 0 ;  python 04_realtime_translator.py
-CAMERA_INDEX = int(os.environ.get("LGJA_CAMERA", "1"))
+CAMERA_INDEX = int(os.environ.get("LGJA_CAMERA", "0"))
 
 # cv2.CAP_DSHOW avoids the ~5 s open delay and some resolution bugs on Windows.
 USE_DIRECTSHOW = os.name == "nt"
