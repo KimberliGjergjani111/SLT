@@ -73,7 +73,15 @@ FRAME_FEATURES = 126
 #   "trajectory" -> start/end/velocity/path summary (4 * FRAME_FEATURES). Lower
 #                   dimensional, but fragile at live sign boundaries. Phase B.
 #   "both"       -> concatenate the two.
-FEATURE_MODE = "raw"
+# Compared on the 211-clip dataset with identical 5-fold CV (random_state=42):
+#   raw        1890 feats -> 93.8% (+/- 4.9%)   folds 98/98/90/98/86
+#   trajectory  504 feats -> 95.2% (+/- 2.6%)
+#   both       2394 feats -> 96.2% (+/- 1.9%)   <- selected
+# "both" wins mainly on stability (fold spread more than halved), at +9 ms per
+# prediction (36.6 vs 27.2 ms) - the model runs every 4th frame, so no real-time
+# cost. NOTE: mode was selected on the same CV used to report it, so quote 96.2%
+# as "best of three feature designs compared by cross-validation".
+FEATURE_MODE = "both"
 
 # Real-time inference behaviour (sliding-window continuous prediction)
 PREDICT_EVERY_N_FRAMES = 4          # run the model every N frames, not every frame
