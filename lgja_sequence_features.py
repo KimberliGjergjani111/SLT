@@ -44,6 +44,21 @@ def pad_or_truncate_sequence(frames, target_len=SEQUENCE_LENGTH):
     if frames.ndim == 1:
         frames = frames.reshape(1, -1)
 
+    # Guard against a feature-schema mismatch. .npy clips store the per-frame
+    # vector, not raw video, so a dataset recorded with config.USE_BODY_ANCHOR
+    # set differently cannot be reused. Without this check the trainer would
+    # happily fit a model of the wrong width and only fail (or worse, silently
+    # misbehave) at inference time.
+    if frames.shape[1] != FRAME_FEATURES:
+        raise ValueError(
+            f"Feature schema mismatch: got {frames.shape[1]} values per frame, "
+            f"expected {FRAME_FEATURES} (config.USE_BODY_ANCHOR="
+            f"{getattr(config, 'USE_BODY_ANCHOR', False)}). "
+            f"These clips were recorded under the other setting. Either flip "
+            f"config.USE_BODY_ANCHOR back, or re-record the dataset with "
+            f"02_data_collector.py."
+        )
+
     if len(frames) >= target_len:
         # Uniform resampling across the WHOLE recorded motion, so a slow sign
         # and a fast sign both describe their full start-to-end arc.

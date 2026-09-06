@@ -33,7 +33,8 @@ import mediapipe.python.solutions.drawing_styles as mp_drawing_styles
 
 import config
 from lgja_features import extract_frame_features
-from lgja_sequence_features import sequence_to_features
+from lgja_pose import PoseTracker
+from lgja_sequence_features import sequence_to_features, FEATURE_VECTOR_LENGTH
 from gloss_to_sentence import translate_glosses_to_sentence
 
 VOTE_MIN = max(2, math.ceil(config.SMOOTHING_WINDOW * 0.6))
@@ -52,8 +53,35 @@ def load_model():
         return pickle.load(f)
 
 
+
+def check_model_matches_features(model):
+    """
+    The .pkl stores a model of a fixed input width. If config.USE_BODY_ANCHOR
+    was flipped since training, that width no longer matches what the live
+    pipeline builds, and sklearn would raise a confusing shape error deep
+    inside the capture loop. Fail immediately with an actionable message.
+    """
+    expected = FEATURE_VECTOR_LENGTH
+    actual = getattr(model, "n_features_in_", None)
+    if actual is not None and actual != expected:
+        lines = [
+            "",
+            f"Model / feature mismatch: lgja_model.pkl expects {actual} inputs, "
+            f"but the current settings build {expected}.",
+            f"config.USE_BODY_ANCHOR is {config.USE_BODY_ANCHOR}; the model was "
+            f"trained under the other setting.",
+            "",
+            "Retrain on data recorded with the current setting:",
+            "    python rebuild_index.py",
+            "    python 03_model_trainer.py",
+            "or flip config.USE_BODY_ANCHOR back to use the existing model.",
+            "",
+        ]
+        raise SystemExit(chr(10).join(lines))
+
 def main():
     model = load_model()
+    check_model_matches_features(model)
     print("Model loaded. Classes:", list(model.classes_))
 
     hands = mp_hands.Hands(
@@ -63,6 +91,7 @@ def main():
         min_detection_confidence=config.MIN_DETECTION_CONFIDENCE,
         min_tracking_confidence=config.MIN_TRACKING_CONFIDENCE,
     )
+    pose_tracker = PoseTracker()
 
     cam_arg = (config.CAMERA_INDEX, cv2.CAP_DSHOW) if config.USE_DIRECTSHOW else (config.CAMERA_INDEX,)
     cap = cv2.VideoCapture(*cam_arg)
@@ -89,7 +118,9 @@ def main():
         if not ok:
             break
         frame = cv2.flip(frame, 1)
-        results = hands.process(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        results = hands.process(rgb)
+        pose_landmarks = pose_tracker.get(rgb)
         has_hand = bool(results.multi_hand_landmarks)
         frame_i += 1
 
@@ -101,7 +132,9 @@ def main():
                     mp_drawing_styles.get_default_hand_connections_style(),
                 )
             frame_buffer.append(
-                extract_frame_features(results.multi_hand_landmarks, results.multi_handedness)
+                extract_frame_features(results.multi_hand_landmarks,
+                                       results.multi_handedness,
+                                       pose_landmarks)
             )
         else:
             frame_buffer.clear()

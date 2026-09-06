@@ -9,11 +9,39 @@ normalization in one file (as we did here, adding scale invariance and
 handedness-consistent ordering) and forget to update the other two, your
 model will be trained on one feature definition and evaluated/deployed on
 another, silently. Import from this module everywhere instead.
+
+FEATURE LAYOUT
+  [0:126]   hand shape  - 2 hands x 21 joints x 3 coords, wrist-relative and
+                          scale-normalised. Describes the HANDSHAPE only.
+  [126:132] body anchor - each wrist's position relative to the shoulder
+                          midpoint, divided by shoulder width. Present only
+                          when config.USE_BODY_ANCHOR is True.
+
+WHY THE BODY ANCHOR EXISTS:
+The hand block subtracts the wrist from every joint, so the wrist itself is
+pinned to (0,0,0) in every frame. That discards TWO things: where on the body
+the sign is made, and whether the hand travels through space at all. Signs
+that share a handshape but differ in location (Pershendetje vs Me fal vs
+Mirupafshim, which account for 6 of the 8 cross-validation errors in the
+hands-only model) are therefore indistinguishable in principle, not just in
+practice. The body anchor restores both, in 6 numbers, while staying
+translation- and scale-invariant: dividing by shoulder width keeps a signer
+who is closer to the camera, or simply larger, mapped to the same values.
 """
 
 import numpy as np
 
-TOTAL_FEATURES = 126  # 2 hands x 21 joints x 3 coords
+import config
+
+HAND_FEATURES = 126   # 2 hands x 21 joints x 3 coords
+BODY_FEATURES = 6     # 2 wrists x 3 coords, relative to the shoulder midpoint
+
+USE_BODY_ANCHOR = getattr(config, "USE_BODY_ANCHOR", False)
+TOTAL_FEATURES = HAND_FEATURES + (BODY_FEATURES if USE_BODY_ANCHOR else 0)
+
+# MediaPipe Pose landmark indices (see mp.solutions.pose.PoseLandmark).
+_L_SHOULDER, _R_SHOULDER = 11, 12
+_L_WRIST, _R_WRIST = 15, 16
 
 
 def extract_normalized_landmarks(hand_landmarks):
@@ -48,14 +76,62 @@ def order_hands_by_handedness(multi_hand_landmarks, multi_handedness):
     return [lm for lm, _ in paired]
 
 
-def extract_frame_features(multi_hand_landmarks, multi_handedness):
-    """Full pipeline: order hands, extract+normalize each, pad/truncate to 126."""
+def extract_body_anchor(pose_landmarks):
+    """
+    WHERE the hands are, in 6 numbers: each wrist relative to the shoulder
+    midpoint, divided by shoulder width.
+
+    Both wrists and both shoulders are read from the SAME Pose result, so all
+    six values share one coordinate frame. (The wrist z from MediaPipe Hands
+    could not be used here: hand landmarks are expressed relative to their own
+    wrist, so that z is identically zero.)
+
+    Ordering is Left wrist then Right wrist, matching the alphabetical
+    Left/Right ordering that order_hands_by_handedness() imposes on the hand
+    block, so both halves of the vector always describe the same physical hand.
+
+    Returns BODY_FEATURES zeros when no body is detected - the same convention
+    the hand block uses for a missing hand.
+    """
+    if pose_landmarks is None:
+        return [0.0] * BODY_FEATURES
+
+    lm = pose_landmarks.landmark
+    left_shoulder = np.array([lm[_L_SHOULDER].x, lm[_L_SHOULDER].y, lm[_L_SHOULDER].z])
+    right_shoulder = np.array([lm[_R_SHOULDER].x, lm[_R_SHOULDER].y, lm[_R_SHOULDER].z])
+
+    midpoint = (left_shoulder + right_shoulder) / 2.0
+    shoulder_width = np.linalg.norm(left_shoulder - right_shoulder)
+    if shoulder_width < 1e-6:
+        shoulder_width = 1e-6
+
+    values = []
+    for idx in (_L_WRIST, _R_WRIST):
+        wrist = np.array([lm[idx].x, lm[idx].y, lm[idx].z])
+        values.extend(((wrist - midpoint) / shoulder_width).tolist())
+    return values
+
+
+def extract_frame_features(multi_hand_landmarks, multi_handedness,
+                           pose_landmarks=None):
+    """
+    Full pipeline: order hands, extract+normalize each, pad/truncate to
+    HAND_FEATURES, then append the body anchor when it is enabled.
+
+    pose_landmarks is optional so that the hands-only schema keeps working
+    unchanged (config.USE_BODY_ANCHOR = False).
+    """
     features = []
     if multi_hand_landmarks:
         ordered_hands = order_hands_by_handedness(multi_hand_landmarks, multi_handedness)
         for hand_landmarks in ordered_hands:
             features.extend(extract_normalized_landmarks(hand_landmarks))
 
-    while len(features) < TOTAL_FEATURES:
+    while len(features) < HAND_FEATURES:
         features.append(0.0)
+    features = features[:HAND_FEATURES]
+
+    if USE_BODY_ANCHOR:
+        features.extend(extract_body_anchor(pose_landmarks))
+
     return features[:TOTAL_FEATURES]

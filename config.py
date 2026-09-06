@@ -62,9 +62,33 @@ HAND_MODEL_COMPLEXITY = 0
 # re-collect in Phase B, then bump to 30 for finer motion detail.
 SEQUENCE_LENGTH = 15
 
-# Per-frame feature vector length (2 hands x 21 landmarks x 3 coords).
-# Defined in lgja_features.TOTAL_FEATURES - kept here only for reference.
-FRAME_FEATURES = 126
+# Body anchor: append each wrist's position relative to the shoulder midpoint
+# (divided by shoulder width) to the per-frame vector. The hand block is
+# wrist-relative, which pins the wrist to the origin and therefore discards
+# both WHERE a sign is made and whether the hand travels through space. Signs
+# sharing a handshape but differing in location are indistinguishable without
+# this. See lgja_features.extract_body_anchor().
+#
+# WARNING: this changes the feature schema. Clips recorded with one setting
+# cannot be used with the other - .npy files store the per-frame vector, not
+# raw video, so switching this means re-recording the dataset.
+# Override per run without editing code (same pattern as LGJA_CAMERA):
+#   PS>  $env:LGJA_BODY = 0 ;  python 04_realtime_translator.py
+USE_BODY_ANCHOR = os.environ.get("LGJA_BODY", "1").lower() not in ("0", "false", "no")
+
+# Pose is only needed for the body anchor, and the body moves far more slowly
+# than the fingers, so it is re-run every Nth frame and reused in between.
+# Measured on identical frames, one model per process:
+#   Hands 18.4 ms | Pose(lite) 14.5 ms | Holistic(both) 31.5 ms
+# Hands every frame + Pose every 3rd = 23.2 ms, which stays inside the 33 ms
+# camera budget, where Holistic (31.5 ms) sits on the edge of dropping frames.
+POSE_EVERY_N_FRAMES = 3
+
+# Per-frame feature vector length.
+#   126 = 2 hands x 21 landmarks x 3 coords          (handshape)
+#   + 6 = 2 wrists x 3 coords vs shoulder midpoint   (location, when enabled)
+# Must match lgja_features.TOTAL_FEATURES.
+FRAME_FEATURES = 132 if USE_BODY_ANCHOR else 126
 
 # How a resampled (SEQUENCE_LENGTH, FRAME_FEATURES) motion becomes the model
 # input vector:

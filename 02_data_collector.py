@@ -31,6 +31,7 @@ import mediapipe.python.solutions.drawing_styles as mp_drawing_styles
 
 import config
 from lgja_features import extract_frame_features, TOTAL_FEATURES
+from lgja_pose import PoseTracker
 from lgja_sequence_features import pad_or_truncate_sequence
 
 SEQUENCE_LENGTH = config.SEQUENCE_LENGTH
@@ -79,6 +80,7 @@ def main():
         min_detection_confidence=config.MIN_DETECTION_CONFIDENCE,
         min_tracking_confidence=config.MIN_TRACKING_CONFIDENCE,
     )
+    pose_tracker = PoseTracker()
 
     cam_arg = (config.CAMERA_INDEX, cv2.CAP_DSHOW) if config.USE_DIRECTSHOW else (config.CAMERA_INDEX,)
     cap = cv2.VideoCapture(*cam_arg)
@@ -115,6 +117,7 @@ def main():
         frame = cv2.flip(frame, 1)
         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
         results = hands.process(rgb)
+        pose_landmarks = pose_tracker.get(rgb)
 
         if results.multi_hand_landmarks:
             for hand_landmarks in results.multi_hand_landmarks:
@@ -139,7 +142,8 @@ def main():
         if recording:
             if results.multi_hand_landmarks:
                 feats = extract_frame_features(results.multi_hand_landmarks,
-                                               results.multi_handedness)
+                                               results.multi_handedness,
+                                               pose_landmarks)
             else:
                 feats = [0.0] * TOTAL_FEATURES
             current_frames.append(feats)
