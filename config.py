@@ -76,9 +76,10 @@ MAX_RAW_FRAMES = 300        # ~10 s at 30 fps; guards against runaway memory
 
 # Seconds between pressing SPACE and recording actually starting, so both hands
 # can be brought into position first. Counts down on screen; SPACE again during
-# the countdown cancels it. Set to 0 to start immediately.
+# the countdown cancels it. Default 0 = recording starts immediately on SPACE.
+# Set a value to bring the countdown back.
 #   PS>  $env:LGJA_COUNTDOWN = 5
-COUNTDOWN_SECONDS = float(os.environ.get("LGJA_COUNTDOWN", "3"))
+COUNTDOWN_SECONDS = float(os.environ.get("LGJA_COUNTDOWN", "0"))
 
 # WHO recorded a clip, and in WHICH sitting. Recorded per clip so the dataset
 # can be split by person rather than at random: training on some signers and
