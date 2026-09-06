@@ -80,6 +80,18 @@ MAX_RAW_FRAMES = 300        # ~10 s at 30 fps; guards against runaway memory
 #   PS>  $env:LGJA_COUNTDOWN = 5
 COUNTDOWN_SECONDS = float(os.environ.get("LGJA_COUNTDOWN", "3"))
 
+# WHO recorded a clip, and in WHICH sitting. Recorded per clip so the dataset
+# can be split by person rather than at random: training on some signers and
+# testing on signers the model has never seen is the only honest measure of
+# whether this works for anyone but the person who built it. Random k-fold
+# cannot show that - clips of one signer recorded minutes apart are near
+# duplicates, so they leak across the split and inflate the score.
+# Set once per recording session:
+#   PS>  $env:LGJA_SIGNER = 2 ;  $env:LGJA_SESSION = "kitchen-evening"
+#   PS>  python 02_data_collector.py
+SIGNER_ID = os.environ.get("LGJA_SIGNER", "1")
+SESSION_ID = os.environ.get("LGJA_SESSION", "")   # blank -> today's date
+
 # --------------------------------------------------------------------------- #
 # Camera                                                                       #
 # --------------------------------------------------------------------------- #

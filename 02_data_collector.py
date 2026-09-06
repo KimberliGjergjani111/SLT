@@ -64,6 +64,11 @@ def scan_existing_counts():
     return counts, max_idx
 
 
+def _session_id():
+    """config.SESSION_ID, or today's date when it was left blank."""
+    return config.SESSION_ID or datetime.date.today().isoformat()
+
+
 def save_raw_video(frames, timestamps, path):
     """
     Write the untouched camera frames of one recording to disk.
@@ -103,6 +108,8 @@ def save_raw_video(frames, timestamps, path):
                 "width": w,
                 "height": h,
                 "recorded": datetime.datetime.now().isoformat(timespec="seconds"),
+                "signer": config.SIGNER_ID,
+                "session": _session_id(),
                 "use_body_anchor": config.USE_BODY_ANCHOR,
                 "frame_features": TOTAL_FEATURES,
                 "sequence_length": SEQUENCE_LENGTH,
@@ -161,6 +168,9 @@ def main():
         os.makedirs(config.RAW_VIDEO_DIR, exist_ok=True)
         print(f"Raw video ON  -> {os.path.relpath(config.RAW_VIDEO_DIR, config.PROJECT_ROOT)}"
               f"  (set $env:LGJA_RAW = 0 to disable)")
+
+    print(f"Signer: {config.SIGNER_ID}    Session: {_session_id()}"
+          f"    (set $env:LGJA_SIGNER / $env:LGJA_SESSION to change)")
 
     recording = False
     countdown_until = None   # timestamp recording starts, or None
@@ -252,7 +262,8 @@ def main():
                 np.save(fpath, seq)
                 rel = os.path.relpath(fpath, config.PROJECT_ROOT).replace("\\", "/")
                 with open(config.INDEX_FILE, "a", newline="", encoding="utf-8") as f:
-                    csv.writer(f).writerow([rel, label])
+                    csv.writer(f).writerow([rel, label, config.SIGNER_ID,
+                                            _session_id()])
                 counts[label] += 1
 
                 vpath = None
