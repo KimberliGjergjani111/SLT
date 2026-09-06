@@ -74,6 +74,12 @@ SAVE_RAW_VIDEO = os.environ.get("LGJA_RAW", "1").lower() not in ("0", "false", "
 RAW_VIDEO_DIR = os.path.join(PROJECT_ROOT, "data", "_raw")
 MAX_RAW_FRAMES = 300        # ~10 s at 30 fps; guards against runaway memory
 
+# Seconds between pressing SPACE and recording actually starting, so both hands
+# can be brought into position first. Counts down on screen; SPACE again during
+# the countdown cancels it. Set to 0 to start immediately.
+#   PS>  $env:LGJA_COUNTDOWN = 5
+COUNTDOWN_SECONDS = float(os.environ.get("LGJA_COUNTDOWN", "3"))
+
 # --------------------------------------------------------------------------- #
 # Camera                                                                       #
 # --------------------------------------------------------------------------- #

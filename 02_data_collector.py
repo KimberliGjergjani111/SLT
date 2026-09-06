@@ -163,6 +163,7 @@ def main():
               f"  (set $env:LGJA_RAW = 0 to disable)")
 
     recording = False
+    countdown_until = None   # timestamp recording starts, or None
     current_frames = []
     raw_frames = []
     raw_times = []
@@ -193,16 +194,36 @@ def main():
         key = cv2.waitKey(1) & 0xFF
         key_char = chr(key).lower() if 0 < key < 256 else ''
 
-        if key == 32:  # SPACE toggles recording
-            recording = not recording
-            if recording:
+        if key == 32:  # SPACE: arm countdown / start / stop
+            if countdown_until is not None:
+                # SPACE during the countdown cancels it.
+                countdown_until = None
+                last_msg = "Countdown cancelled. SPACE to try again."
+            elif recording:
+                recording = False
+                last_msg = (f"STOPPED - {len(current_frames)} frames. "
+                            f"Press a label key to save, or SPACE to discard.")
+            elif config.COUNTDOWN_SECONDS > 0:
+                countdown_until = time.time() + config.COUNTDOWN_SECONDS
+                last_msg = "Get into position..."
+            else:
+                recording = True
                 current_frames = []
                 raw_frames = []
                 raw_times = []
                 last_msg = "RECORDING - perform the sign now..."
-            else:
-                last_msg = (f"STOPPED - {len(current_frames)} frames. "
-                            f"Press a label key to save, or SPACE to discard.")
+
+        # Countdown expiry starts the recording. Buffers are cleared HERE, not
+        # when SPACE was pressed, so nothing captured while getting into
+        # position ends up in the clip.
+        if countdown_until is not None and time.time() >= countdown_until:
+            countdown_until = None
+            recording = True
+            current_frames = []
+            raw_frames = []
+            raw_times = []
+            pose_tracker.reset()
+            last_msg = "RECORDING - perform the sign now..."
 
         if recording:
             # Call unconditionally: extract_frame_features() already zero-pads
@@ -269,12 +290,28 @@ def main():
             print(f"  (undo) removed {os.path.basename(fpath)} - "
                   f"remember to run rebuild_index.py before training")
 
+        # Countdown overlay: large digit in the middle of the frame, so it is
+        # readable from arm's length while getting into position.
+        if countdown_until is not None:
+            remaining = max(0.0, countdown_until - time.time())
+            digit = str(int(remaining) + 1)
+            size, _ = cv2.getTextSize(digit, cv2.FONT_HERSHEY_SIMPLEX, 6.0, 12)
+            org = ((config.FRAME_WIDTH - size[0]) // 2,
+                   (config.FRAME_HEIGHT + size[1]) // 2)
+            cv2.putText(frame, digit, org, cv2.FONT_HERSHEY_SIMPLEX, 6.0,
+                        (0, 0, 0), 16, cv2.LINE_AA)
+            cv2.putText(frame, digit, org, cv2.FONT_HERSHEY_SIMPLEX, 6.0,
+                        (0, 200, 255), 6, cv2.LINE_AA)
+
         # HUD
         cv2.rectangle(frame, (0, 0), (config.FRAME_WIDTH, 60), (20, 20, 20), -1)
-        color = (0, 0, 255) if recording else (0, 255, 0)
+        color = ((0, 165, 255) if countdown_until is not None
+                 else (0, 0, 255) if recording else (0, 255, 0))
         cv2.putText(frame, last_msg[:70], (10, 22),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 1, cv2.LINE_AA)
-        state = (f"REC {len(current_frames)}" if recording
+        state = (f"starting in {max(0.0, countdown_until - time.time()):.1f}s"
+                 if countdown_until is not None
+                 else f"REC {len(current_frames)}" if recording
                  else f"{len(current_frames)} frames ready" if current_frames
                  else "idle")
         cv2.putText(frame, state, (10, 46),
