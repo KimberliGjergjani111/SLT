@@ -39,13 +39,48 @@ from lgja_sequence_features import pad_or_truncate_sequence
 SEQUENCE_LENGTH = config.SEQUENCE_LENGTH
 TARGET_PER_CLASS = 40  # collection goal, shown on screen only
 
+# Vocabulary, numbered as in AlbSLTVocabulry.docx. Keys 1-9 are unchanged from
+# the original nine signs (the 163 clips already recorded use them), 0 and the
+# letters cover 10-31, and 'b' stays Background.
+# Reserved and therefore never a label: SPACE (record), 'z' (undo), ESC (exit).
 GESTURE_LABELS = {
+    # 1-9: the original nine - DO NOT REASSIGN, existing clips depend on them
     '1': 'Pershendetje', '2': 'Quhem', '3': 'Faleminderit', '4': 'Eja',
     '5': 'Me fal', '6': 'Shqiperi', '7': 'Qaj', '8': 'Mirupafshim', '9': 'Te dua',
-    'b': config.BACKGROUND_LABEL,   # non-sign / resting / random movement
-    'q': 'Jug', 'w': 'Veri', 'e': 'I mesem', 'r': 'Hap', 't': 'Mbyll',
-    'a': 'I semure', 's': 'Ilac', 'd': 'Ndihme', 'f': 'Polici', 'g': 'Ambulance',
-    'h': 'Spital',
+
+    # 10-13: politeness, state, pronouns
+    '0': 'Te lutem',        # 10
+    'l': 'I lodhur',        # 11  L-odhur
+    'u': 'Une',             # 12  U-ne
+    't': 'Ti',              # 13  T-i
+
+    # 14-19: health and emergency
+    'n': 'Ndihme',          # 14  N-dihme
+    's': 'I semure',        # 15  S-emure
+    'i': 'Ilac',            # 16  I-lac
+    'p': 'Spital',          # 17  s-P-ital
+    'a': 'Ambulance',       # 18  A-mbulance
+    'c': 'Polici',          # 19  poli-C-i
+
+    # 20-21: actions on objects
+    'h': 'Hap deren',       # 20  H-ap
+    'm': 'Mbyll',           # 21  M-byll
+
+    # 22-26: question words
+    'k': 'Kush',            # 22  K-ush
+    'w': 'Ku',              # 23  (k and r taken by Kush/Kur)
+    'r': 'Kur',             # 24  ku-R
+    'g': 'Shkoj',           # 25  Shkoj / Iki
+    'f': 'Cfare',           # 26  C-F-are
+
+    # 27-31: remaining
+    'e': 'Hape',            # 27  hap-E
+    'j': 'Kam uri',         # 28
+    'q': 'Buzeqeshje',      # 29  buze-Q-eshje
+    'd': 'Jam dakort',      # 30  D-akort
+    'x': 'Shqetesim',       # 31
+
+    'b': config.BACKGROUND_LABEL,   # 32: non-sign / resting / random movement
 }
 
 FILENAME_RE = re.compile(r"^(?P<label>.+)_(?P<num>\d+)\.npy$")
@@ -154,11 +189,13 @@ def main():
 
     print("\n================ LGJA SEQUENCE COLLECTOR ================")
     print(f"Resampling every recording to {SEQUENCE_LENGTH} frames. Target: {TARGET_PER_CLASS}/class.")
-    print("Social:     [1]Pershendetje [2]Quhem [3]Faleminderit [4]Eja [5]Me fal "
-          "[6]Shqiperi [7]Qaj [8]Mirupafshim [9]Te dua")
-    print("Navigation: [q]Jug [w]Veri [e]I mesem [r]Hap [t]Mbyll")
-    print("Health:     [a]I semure [s]Ilac [d]Ndihme [f]Polici [g]Ambulance [h]Spital")
-    print("Other:      [b]Background   [z]undo last save   [ESC]exit")
+    print("Social    : [1]Pershendetje [2]Quhem [3]Faleminderit [4]Eja [5]Me fal")
+    print("            [6]Shqiperi [7]Qaj [8]Mirupafshim [9]Te dua [0]Te lutem")
+    print("Person    : [u]Une [t]Ti [l]I lodhur [j]Kam uri [q]Buzeqeshje")
+    print("Health    : [n]Ndihme [s]I semure [i]Ilac [p]Spital [a]Ambulance [c]Polici")
+    print("Actions   : [h]Hap deren [m]Mbyll [e]Hape [g]Shkoj [x]Shqetesim [d]Jam dakort")
+    print("Questions : [k]Kush [w]Ku [r]Kur [f]Cfare")
+    print("Other     : [b]Background   [z]undo last save   [ESC]exit")
     print("\nCurrent counts on disk:")
     for lbl in sorted(set(GESTURE_LABELS.values())):
         print(f"  {lbl:<16} {counts.get(lbl, 0):>3}")
