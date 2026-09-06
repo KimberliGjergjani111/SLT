@@ -42,6 +42,17 @@ CONFUSION_PNG = os.path.join(PROJECT_ROOT, f"confusion_matrix{_SCHEMA}.png")
 # Reference clips for the text -> sign (video lookup) direction.
 SIGN_CLIPS_DIR = os.path.join(PROJECT_ROOT, "data", "sign_clips")
 
+# Raw video of every recording, kept alongside the .npy feature clips.
+# WHY: a .npy stores only the extracted per-frame vector, so ANY change to the
+# feature definition (adding the body anchor, a face signal, a different
+# SEQUENCE_LENGTH) makes the whole dataset unusable and forces a re-shoot. With
+# the video on disk the features can simply be re-extracted offline instead.
+# Cost is roughly 0.2-1 MB per clip; data/_raw/ is already in .gitignore.
+#   PS>  $env:LGJA_RAW = 0    to switch off
+SAVE_RAW_VIDEO = os.environ.get("LGJA_RAW", "1").lower() not in ("0", "false", "no")
+RAW_VIDEO_DIR = os.path.join(PROJECT_ROOT, "data", "_raw")
+MAX_RAW_FRAMES = 300        # ~10 s at 30 fps; guards against runaway memory
+
 # --------------------------------------------------------------------------- #
 # Camera                                                                       #
 # --------------------------------------------------------------------------- #

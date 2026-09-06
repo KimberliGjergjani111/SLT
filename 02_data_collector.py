@@ -17,7 +17,9 @@ KEY FIXES vs the old version
 """
 
 import csv
+import datetime
 import glob
+import json
 import os
 import re
 import time
@@ -62,6 +64,57 @@ def scan_existing_counts():
     return counts, max_idx
 
 
+def save_raw_video(frames, timestamps, path):
+    """
+    Write the untouched camera frames of one recording to disk.
+
+    WHY: the .npy beside it holds only the extracted per-frame vector, so any
+    later change to the feature definition invalidates the whole dataset. Keep
+    the video and the features can be re-extracted offline instead of
+    re-filming. Returns the written path, or None if the codec was unavailable.
+
+    Frames must be the CLEAN camera image - captured before the landmark
+    overlay and HUD are drawn - otherwise the drawings are baked in and the
+    video is useless for re-extraction.
+    """
+    if not frames:
+        return None
+
+    # Real capture rate, so a re-extraction knows the true timing.
+    fps = 30.0
+    if len(timestamps) > 1:
+        elapsed = timestamps[-1] - timestamps[0]
+        if elapsed > 0:
+            fps = max(1.0, min(60.0, (len(timestamps) - 1) / elapsed))
+
+    h, w = frames[0].shape[:2]
+    for fourcc_name, suffix in (("mp4v", ".mp4"), ("MJPG", ".avi")):
+        out_path = os.path.splitext(path)[0] + suffix
+        writer = cv2.VideoWriter(out_path, cv2.VideoWriter_fourcc(*fourcc_name),
+                                 fps, (w, h))
+        if writer.isOpened():
+            for f in frames:
+                writer.write(f)
+            writer.release()
+            meta = {
+                "video": os.path.basename(out_path),
+                "frames": len(frames),
+                "fps": round(fps, 2),
+                "width": w,
+                "height": h,
+                "recorded": datetime.datetime.now().isoformat(timespec="seconds"),
+                "use_body_anchor": config.USE_BODY_ANCHOR,
+                "frame_features": TOTAL_FEATURES,
+                "sequence_length": SEQUENCE_LENGTH,
+            }
+            with open(os.path.splitext(out_path)[0] + ".json", "w",
+                      encoding="utf-8") as fh:
+                json.dump(meta, fh, indent=2)
+            return out_path
+        writer.release()
+    return None
+
+
 def main():
     os.makedirs(config.DATA_DIR, exist_ok=True)
     if not os.path.exists(config.INDEX_FILE):
@@ -104,9 +157,16 @@ def main():
         print(f"  {lbl:<16} {counts.get(lbl, 0):>3}")
     print()
 
+    if config.SAVE_RAW_VIDEO:
+        os.makedirs(config.RAW_VIDEO_DIR, exist_ok=True)
+        print(f"Raw video ON  -> {os.path.relpath(config.RAW_VIDEO_DIR, config.PROJECT_ROOT)}"
+              f"  (set $env:LGJA_RAW = 0 to disable)")
+
     recording = False
     current_frames = []
-    session_saved = []  # (label, filepath) saved this session, for undo
+    raw_frames = []
+    raw_times = []
+    session_saved = []  # (label, npy_path, video_path) saved this session, for undo
     last_msg = "SPACE to start recording a sign"
 
     while cap.isOpened():
@@ -115,6 +175,9 @@ def main():
             continue
 
         frame = cv2.flip(frame, 1)
+        # Copy BEFORE the landmark overlay and HUD are drawn onto `frame`,
+        # so the saved video is the raw camera image.
+        clean_frame = frame.copy()
         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
         results = hands.process(rgb)
         pose_landmarks = pose_tracker.get(rgb)
@@ -134,19 +197,25 @@ def main():
             recording = not recording
             if recording:
                 current_frames = []
+                raw_frames = []
+                raw_times = []
                 last_msg = "RECORDING - perform the sign now..."
             else:
                 last_msg = (f"STOPPED - {len(current_frames)} frames. "
                             f"Press a label key to save, or SPACE to discard.")
 
         if recording:
-            if results.multi_hand_landmarks:
-                feats = extract_frame_features(results.multi_hand_landmarks,
-                                               results.multi_handedness,
-                                               pose_landmarks)
-            else:
-                feats = [0.0] * TOTAL_FEATURES
+            # Call unconditionally: extract_frame_features() already zero-pads
+            # the hand block when no hand is visible, and this way the body
+            # anchor is still recorded for those frames instead of being
+            # thrown away with it.
+            feats = extract_frame_features(results.multi_hand_landmarks,
+                                           results.multi_handedness,
+                                           pose_landmarks)
             current_frames.append(feats)
+            if config.SAVE_RAW_VIDEO and len(raw_frames) < config.MAX_RAW_FRAMES:
+                raw_frames.append(clean_frame)
+                raw_times.append(time.time())
 
         # Save
         if key_char in GESTURE_LABELS and current_frames and not recording:
@@ -164,16 +233,36 @@ def main():
                 with open(config.INDEX_FILE, "a", newline="", encoding="utf-8") as f:
                     csv.writer(f).writerow([rel, label])
                 counts[label] += 1
-                session_saved.append((label, fpath))
+
+                vpath = None
+                if config.SAVE_RAW_VIDEO:
+                    vpath = save_raw_video(
+                        raw_frames, raw_times,
+                        os.path.join(config.RAW_VIDEO_DIR, f"{label}_{next_index[label]:04d}"))
+                    if vpath is None:
+                        last_vid = "  [!] video not saved - no codec"
+                    else:
+                        last_vid = f"  +{os.path.basename(vpath)}"
+                else:
+                    last_vid = ""
+
+                session_saved.append((label, fpath, vpath))
                 last_msg = (f"Saved {fname}  ({len(current_frames)} raw -> "
-                            f"{SEQUENCE_LENGTH})   {label}: {counts[label]}/{TARGET_PER_CLASS}")
+                            f"{SEQUENCE_LENGTH})   {label}: {counts[label]}/{TARGET_PER_CLASS}"
+                            f"{last_vid}")
             current_frames = []
+            raw_frames = []
+            raw_times = []
 
         # Undo
         if key_char == 'z' and session_saved:
-            label, fpath = session_saved.pop()
+            label, fpath, vpath = session_saved.pop()
             if os.path.exists(fpath):
                 os.remove(fpath)
+            if vpath:
+                for extra in (vpath, os.path.splitext(vpath)[0] + ".json"):
+                    if os.path.exists(extra):
+                        os.remove(extra)
             counts[label] = max(0, counts[label] - 1)
             next_index[label] = max(0, next_index[label] - 1)
             last_msg = f"Deleted last sample of '{label}'. Now {counts[label]}."
