@@ -18,8 +18,29 @@ import os
 #     PS>  $env:LGJA_BODY = 0 ;  python 04_realtime_translator.py
 USE_BODY_ANCHOR = os.environ.get("LGJA_BODY", "1").lower() not in ("0", "false", "no")
 
-# Filename suffix that keeps the two schemas apart on disk.
-_SCHEMA = "_body" if USE_BODY_ANCHOR else ""
+# Every recorded sign motion is resampled to exactly this many frames, so a
+# fast and a slow performance of the same sign end up the same shape. This is
+# frames PER SIGN, not a frame rate - the camera still runs at ~30 fps.
+#
+# 15 vs 30 is a real trade-off, so measure it rather than guessing:
+#   30 sees finer motion detail, and the live sliding window then covers a much
+#   larger fraction of the sign (a 45-frame sign: 33% at 15, 67% at 30), which
+#   narrows the gap between how the model is trained and how it is used.
+#   15 reacts sooner - a word can appear after ~1.0 s at 27 fps, versus ~1.56 s
+#   at 30 - and keeps the feature count lower against a small dataset.
+# Prediction speed is NOT a factor: measured 28.4 ms either way, because a
+# RandomForest's cost follows tree depth, not feature count.
+#
+# Changing this does NOT mean re-filming, as long as raw video was saved:
+#   PS>  $env:LGJA_SEQLEN = 30 ;  python reextract_from_video.py
+#   PS>  python rebuild_index.py ;  python 03_model_trainer.py
+SEQUENCE_LENGTH = int(os.environ.get("LGJA_SEQLEN", "15"))
+
+# Filename suffix keeping each schema's dataset, index and model apart on disk,
+# so a 30-frame experiment can never overwrite the 15-frame model.
+_SCHEMA = ("_body" if USE_BODY_ANCHOR else "")
+if SEQUENCE_LENGTH != 15:
+    _SCHEMA += f"_s{SEQUENCE_LENGTH}"
 
 # --------------------------------------------------------------------------- #
 # Paths                                                                        #
@@ -80,11 +101,9 @@ HAND_MODEL_COMPLEXITY = 0
 # --------------------------------------------------------------------------- #
 # Sequence model                                                               #
 # --------------------------------------------------------------------------- #
-# Every recorded sign motion is resampled to exactly this many frames, so a
-# fast and a slow performance of the same sign end up the same shape.
-# NOTE: your existing 211 clips were recorded at 15. Keep this at 15 until you
-# re-collect in Phase B, then bump to 30 for finer motion detail.
-SEQUENCE_LENGTH = 15
+# SEQUENCE_LENGTH is defined in the Feature schema block at the top of this
+# file, because it selects the dataset and model paths along with
+# USE_BODY_ANCHOR.
 
 # Body anchor: append each wrist's position relative to the shoulder midpoint
 # (divided by shoulder width) to the per-frame vector. The hand block is
