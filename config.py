@@ -9,22 +9,35 @@ again (that desync is what silently broke the old pipeline).
 import os
 
 # --------------------------------------------------------------------------- #
+# Feature schema                                                               #
+# --------------------------------------------------------------------------- #
+# Defined before the paths below because it SELECTS them: the two schemas keep
+# entirely separate datasets, indexes and models, so recordings and models made
+# under one can never be mixed with the other.
+#   Override per run without editing code (same pattern as LGJA_CAMERA):
+#     PS>  $env:LGJA_BODY = 0 ;  python 04_realtime_translator.py
+USE_BODY_ANCHOR = os.environ.get("LGJA_BODY", "1").lower() not in ("0", "false", "no")
+
+# Filename suffix that keeps the two schemas apart on disk.
+_SCHEMA = "_body" if USE_BODY_ANCHOR else ""
+
+# --------------------------------------------------------------------------- #
 # Paths                                                                        #
 # --------------------------------------------------------------------------- #
 PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 
-DATA_DIR = os.path.join(PROJECT_ROOT, "data", "sequences")
-INDEX_FILE = os.path.join(PROJECT_ROOT, "lgja_sequence_index.csv")
+DATA_DIR = os.path.join(PROJECT_ROOT, "data", f"sequences{_SCHEMA}")
+INDEX_FILE = os.path.join(PROJECT_ROOT, f"lgja_sequence_index{_SCHEMA}.csv")
 
-MODEL_FILE = os.path.join(PROJECT_ROOT, "lgja_model.pkl")
-LABELS_FILE = os.path.join(PROJECT_ROOT, "lgja_labels.json")
+MODEL_FILE = os.path.join(PROJECT_ROOT, f"lgja_model{_SCHEMA}.pkl")
+LABELS_FILE = os.path.join(PROJECT_ROOT, f"lgja_labels{_SCHEMA}.json")
 # Out-of-fold cross-validation predictions for the whole dataset. Used by the
 # evaluator so its report matches the cross-validated headline number and never
 # scores the model on rows it was trained on.
-CV_PRED_FILE = os.path.join(PROJECT_ROOT, "lgja_cv_predictions.pkl")
+CV_PRED_FILE = os.path.join(PROJECT_ROOT, f"lgja_cv_predictions{_SCHEMA}.pkl")
 
-REPORT_TXT = os.path.join(PROJECT_ROOT, "classification_report.txt")
-CONFUSION_PNG = os.path.join(PROJECT_ROOT, "confusion_matrix.png")
+REPORT_TXT = os.path.join(PROJECT_ROOT, f"classification_report{_SCHEMA}.txt")
+CONFUSION_PNG = os.path.join(PROJECT_ROOT, f"confusion_matrix{_SCHEMA}.png")
 
 # Reference clips for the text -> sign (video lookup) direction.
 SIGN_CLIPS_DIR = os.path.join(PROJECT_ROOT, "data", "sign_clips")
@@ -72,9 +85,6 @@ SEQUENCE_LENGTH = 15
 # WARNING: this changes the feature schema. Clips recorded with one setting
 # cannot be used with the other - .npy files store the per-frame vector, not
 # raw video, so switching this means re-recording the dataset.
-# Override per run without editing code (same pattern as LGJA_CAMERA):
-#   PS>  $env:LGJA_BODY = 0 ;  python 04_realtime_translator.py
-USE_BODY_ANCHOR = os.environ.get("LGJA_BODY", "1").lower() not in ("0", "false", "no")
 
 # Pose is only needed for the body anchor, and the body moves far more slowly
 # than the fingers, so it is re-run every Nth frame and reused in between.

@@ -13,11 +13,11 @@ __pycache__/
 # Trained artefacts (regenerate with 03_model_trainer.py) - keep the small ones,
 # ignore anything large. Comment these out if you want the model in the repo.
 # lgja_model.pkl
-lgja_cv_predictions.pkl
+lgja_cv_predictions*.pkl
 
 # Generated figures / reports
 confusion_matrix*.png
-classification_report.txt
+classification_report*.txt
 
 # OS
 .DS_Store
