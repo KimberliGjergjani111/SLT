@@ -163,7 +163,6 @@ if run:
             results = hands.process(rgb)
             pose_landmarks = pose_tracker.get(rgb)
             has_hand = bool(results.multi_hand_landmarks)
-            ss.frame_i += 1
 
             if has_hand:
                 for lm in results.multi_hand_landmarks:
