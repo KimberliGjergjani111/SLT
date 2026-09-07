@@ -79,8 +79,9 @@ GESTURE_LABELS = {
     'q': 'Buzeqeshje',      # 29  buze-Q-eshje
     'd': 'Jam dakort',      # 30  D-akort
     'x': 'Shqetesim',       # 31
+    'o': 'Ne rregull',      # 32  O-K
 
-    'b': config.BACKGROUND_LABEL,   # 32: non-sign / resting / random movement
+    'b': config.BACKGROUND_LABEL,   # 33: non-sign / resting / random movement
 }
 
 FILENAME_RE = re.compile(r"^(?P<label>.+)_(?P<num>\d+)\.npy$")
@@ -194,6 +195,7 @@ def main():
     print("Person    : [u]Une [t]Ti [l]I lodhur [j]Kam uri [q]Buzeqeshje")
     print("Health    : [n]Ndihme [s]I semure [i]Ilac [p]Spital [a]Ambulance [c]Polici")
     print("Actions   : [h]Hap deren [m]Mbyll [e]Hape [g]Shkoj [x]Shqetesim [d]Jam dakort")
+    print("            [o]Ne rregull")
     print("Questions : [k]Kush [w]Ku [r]Kur [f]Cfare")
     print("Other     : [b]Background   [z]undo last save   [ESC]exit")
     print("\nCurrent counts on disk:")
