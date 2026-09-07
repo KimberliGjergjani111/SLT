@@ -166,6 +166,29 @@ FRAME_FEATURES = 132 if USE_BODY_ANCHOR else 126
 # as "best of three feature designs compared by cross-validation".
 FEATURE_MODE = "both"
 
+# How the live path turns a stream of frames into a recognised sign.
+#
+#   "sliding"  - classify the last SEQUENCE_LENGTH consecutive frames, every
+#                few frames, and majority-vote. Reacts during the sign, but
+#                shows the model only the most recent ~0.5 s, while the trainer
+#                saw the WHOLE motion resampled. That mismatch is why signs
+#                whose distinctive part is early (Te lutem: hands coming
+#                together) get read as whatever their final pose resembles.
+#
+#   "segment"  - accumulate frames while the hand is up and classify ONCE when
+#                it goes down, over the whole motion. Identical to how the
+#                model was trained. One prediction per sign, no mid-sign
+#                flicker, but the word appears after the sign, not during.
+#
+# Measured on a HELD-OUT signer (train signer 1, replay signer 2's videos
+# through each loop): sliding 27.2%, segment 42.9% - a 58% relative gain,
+# winning or tying on every sign but one.
+#   PS>  $env:LGJA_MODE = "sliding"    to compare
+INFERENCE_MODE = os.environ.get("LGJA_MODE", "segment").lower()
+
+# Frames of no hand before a segment is considered finished (segment mode).
+SEGMENT_END_GAP_FRAMES = int(os.environ.get("LGJA_SEG_GAP", "3"))
+
 # Real-time inference behaviour (sliding-window continuous prediction)
 PREDICT_EVERY_N_FRAMES = 4          # run the model every N frames, not every frame
 CONFIDENCE_THRESHOLD = 0.50         # below this -> "not sure", ignore

@@ -34,6 +34,7 @@ import mediapipe.python.solutions.drawing_styles as mp_drawing_styles
 import config
 from lgja_features import extract_frame_features
 from lgja_pose import PoseTracker
+from lgja_recognizer import SignRecognizer
 from lgja_sequence_features import sequence_to_features, FEATURE_VECTOR_LENGTH
 from gloss_to_sentence import translate_glosses_to_sentence
 
@@ -102,12 +103,10 @@ def main():
               f"Set $env:LGJA_CAMERA to 0 or 1.")
         return
 
-    frame_buffer = deque(maxlen=config.SEQUENCE_LENGTH)
-    recent = deque(maxlen=config.SMOOTHING_WINDOW)
+    recognizer = SignRecognizer(model)
+    print(f"Inference mode: {recognizer.mode}"
+          f"   (set $env:LGJA_MODE to 'sliding' or 'segment')")
     glosses = []
-    last_added = None
-    cooldown_at = -10 ** 9
-    frame_i = 0
 
     top_label, top_conf = "-", 0.0
     stable_label = "-"
@@ -122,7 +121,6 @@ def main():
         results = hands.process(rgb)
         pose_landmarks = pose_tracker.get(rgb)
         has_hand = bool(results.multi_hand_landmarks)
-        frame_i += 1
 
         if has_hand:
             for lm in results.multi_hand_landmarks:
@@ -131,35 +129,15 @@ def main():
                     mp_drawing_styles.get_default_hand_landmarks_style(),
                     mp_drawing_styles.get_default_hand_connections_style(),
                 )
-            frame_buffer.append(
-                extract_frame_features(results.multi_hand_landmarks,
-                                       results.multi_handedness,
-                                       pose_landmarks)
-            )
-        else:
-            frame_buffer.clear()
-            recent.clear()
-            top_label, top_conf, stable_label = "-", 0.0, "-"
 
-        # ---- sliding-window inference ---- #
-        if len(frame_buffer) == config.SEQUENCE_LENGTH and frame_i % config.PREDICT_EVERY_N_FRAMES == 0:
-            x = sequence_to_features(list(frame_buffer)).reshape(1, -1)
-            proba = model.predict_proba(x)[0]
-            k = int(np.argmax(proba))
-            top_label, top_conf = str(model.classes_[k]), float(proba[k])
-
-            if top_conf >= config.CONFIDENCE_THRESHOLD and top_label != config.BACKGROUND_LABEL:
-                recent.append(top_label)
-                cand, votes = Counter(recent).most_common(1)[0]
-                if votes >= VOTE_MIN:
-                    stable_label = cand
-                    if cand != last_added and (frame_i - cooldown_at) > config.WORD_COOLDOWN_FRAMES:
-                        glosses.append(cand)
-                        last_added = cand
-                        cooldown_at = frame_i
-            else:
-                recent.clear()
-                stable_label = "-"
+        # ---- inference (mode chosen by config.INFERENCE_MODE) ---- #
+        features = extract_frame_features(results.multi_hand_landmarks,
+                                          results.multi_handedness,
+                                          pose_landmarks)
+        top_label, top_conf, emitted = recognizer.update(has_hand, features)
+        if emitted:
+            glosses.append(emitted)
+        stable_label = emitted or (glosses[-1] if glosses else "-")
 
         # ---- HUD ---- #
         now = time.time()
@@ -167,7 +145,9 @@ def main():
         fps_t = now
 
         cv2.rectangle(frame, (0, 0), (config.FRAME_WIDTH, 108), (15, 15, 15), -1)
-        hud = f"HAND: {'YES' if has_hand else 'NO ':<3}  buf {len(frame_buffer):2d}/{config.SEQUENCE_LENGTH}  {fps:4.1f}fps"
+        pending = len(recognizer._acc) if recognizer.mode == "segment" else len(recognizer._buffer)
+        hud = (f"HAND: {'YES' if has_hand else 'NO ':<3}  [{recognizer.mode}] "
+               f"frames {pending:2d}  {fps:4.1f}fps")
         cv2.putText(frame, hud, (12, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.5,
                     (0, 255, 0) if has_hand else (0, 0, 255), 1, cv2.LINE_AA)
         cv2.putText(frame, f"guess: {top_label} {top_conf*100:3.0f}%   stable: {stable_label}",

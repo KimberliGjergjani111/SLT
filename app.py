@@ -24,6 +24,7 @@ import mediapipe.python.solutions.drawing_styles as mp_drawing_styles
 import config
 from lgja_features import extract_frame_features
 from lgja_pose import PoseTracker
+from lgja_recognizer import SignRecognizer
 from lgja_sequence_features import sequence_to_features, FEATURE_VECTOR_LENGTH
 from gloss_to_sentence import glosses_to_sentence
 
@@ -31,8 +32,13 @@ VOTE_MIN = max(2, math.ceil(config.SMOOTHING_WINDOW * 0.6))
 
 st.set_page_config(page_title="Albanian Sign Language Translator", layout="wide")
 st.title("🇦🇱 Përkthyes i Gjuhës së Shenjave Shqipe (LGJA)")
-st.caption("Sliding-window sign recognition. Sit back so your hands are in frame, "
-           "sign at a steady pace, pause briefly between signs.")
+if config.INFERENCE_MODE == "segment":
+    st.caption("Segment-then-classify: raise your hand, make the sign, then "
+               "LOWER your hand - the word appears when you lower it. Sit back "
+               "so your shoulders are in frame.")
+else:
+    st.caption("Sliding-window recognition. Sit back so your shoulders are in "
+               "frame, hold each sign steady for about 1.5 s.")
 
 
 @st.cache_resource
@@ -89,13 +95,10 @@ hands = get_hands()
 pose_tracker = get_pose_tracker()
 
 ss = st.session_state
-ss.setdefault("buffer", deque(maxlen=config.SEQUENCE_LENGTH))
-ss.setdefault("recent", deque(maxlen=config.SMOOTHING_WINDOW))
 ss.setdefault("glosses", [])
-ss.setdefault("last_added", None)
-ss.setdefault("cooldown_at", -10 ** 9)
-ss.setdefault("frame_i", 0)
 ss.setdefault("top", ("-", 0.0))
+if "recognizer" not in ss:
+    ss.recognizer = SignRecognizer(model)
 
 with st.sidebar:
     st.header("Settings")
@@ -104,8 +107,11 @@ with st.sidebar:
     camera_index = st.number_input("Camera index", 0, 5, int(config.CAMERA_INDEX))
     show_sentence = st.checkbox("Build Albanian sentence", value=True)
     if st.button("Clear sentence"):
-        ss.glosses, ss.last_added = [], None
+        ss.glosses = []
+        ss.recognizer.reset()
     st.divider()
+    st.caption("Inference mode: **" + config.INFERENCE_MODE + "**"
+               "  (set $env:LGJA_MODE to switch)")
     st.caption("Model classes: " + ", ".join(map(str, model.classes_)))
 
 col_cam, col_info = st.columns([2, 1])
@@ -166,34 +172,14 @@ if run:
                         mp_drawing_styles.get_default_hand_landmarks_style(),
                         mp_drawing_styles.get_default_hand_connections_style(),
                     )
-                ss.buffer.append(
-                    extract_frame_features(results.multi_hand_landmarks,
-                                           results.multi_handedness,
-                                           pose_landmarks)
-                )
-            else:
-                ss.buffer.clear()
-                ss.recent.clear()
-                ss.top = ("-", 0.0)
 
-            if len(ss.buffer) == config.SEQUENCE_LENGTH and \
-                    ss.frame_i % config.PREDICT_EVERY_N_FRAMES == 0:
-                x = sequence_to_features(list(ss.buffer)).reshape(1, -1)
-                proba = model.predict_proba(x)[0]
-                k = int(np.argmax(proba))
-                label, conf = str(model.classes_[k]), float(proba[k])
-                ss.top = (label, conf)
-
-                if conf >= conf_threshold and label != config.BACKGROUND_LABEL:
-                    ss.recent.append(label)
-                    cand, votes = Counter(ss.recent).most_common(1)[0]
-                    if votes >= VOTE_MIN and cand != ss.last_added and \
-                            (ss.frame_i - ss.cooldown_at) > config.WORD_COOLDOWN_FRAMES:
-                        ss.glosses.append(cand)
-                        ss.last_added = cand
-                        ss.cooldown_at = ss.frame_i
-                else:
-                    ss.recent.clear()
+            features = extract_frame_features(results.multi_hand_landmarks,
+                                              results.multi_handedness,
+                                              pose_landmarks)
+            label, conf, emitted = ss.recognizer.update(has_hand, features)
+            ss.top = (label, conf)
+            if emitted:
+                ss.glosses.append(emitted)
 
             frame_slot.image(frame, channels="BGR", use_column_width=True)
             render_info(has_hand)
