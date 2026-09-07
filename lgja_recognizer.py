@@ -107,6 +107,27 @@ class SignRecognizer:
                 self._recent.clear()
         return self.top[0], self.top[1], emitted
 
+    def finish(self):
+        """
+        Classify whatever is still accumulated, as if the hand had just gone
+        down. Only needed when the stream ENDS mid-sign - replaying a recorded
+        video, or shutting the camera down. A live camera loop does not need
+        it: the hand going down triggers the flush by itself.
+
+        Without this, replaying a recording that stops while the hand is still
+        up emits nothing at all, which made segment mode measure 1.1% instead
+        of 42.9% in offline evaluation.
+        """
+        if self.mode != "segment" or len(self._acc) < config.MIN_FRAMES_PER_GESTURE:
+            self._acc = []
+            return None
+        label, conf = self._classify(self._acc)
+        self.top = (label, conf)
+        self._acc = []
+        if conf >= config.CONFIDENCE_THRESHOLD and label != config.BACKGROUND_LABEL:
+            return label
+        return None
+
     def _update_segment(self, has_hand, features):
         emitted = None
         if has_hand:
