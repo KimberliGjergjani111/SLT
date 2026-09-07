@@ -330,6 +330,17 @@ def main():
             label, fpath, vpath = session_saved.pop()
             if os.path.exists(fpath):
                 os.remove(fpath)
+            # Also drop its row from the index. Without this the row survives,
+            # the per-label counter steps back, and the NEXT recording of this
+            # label writes the same filename again - leaving two index rows
+            # pointing at one file. The trainer then loads that clip twice,
+            # which leaks a near-duplicate across the train/test split.
+            rel_gone = os.path.relpath(fpath, config.PROJECT_ROOT).replace("\\", "/")
+            if os.path.exists(config.INDEX_FILE):
+                with open(config.INDEX_FILE, newline="", encoding="utf-8") as f:
+                    kept = [row for row in csv.reader(f) if not (row and row[0] == rel_gone)]
+                with open(config.INDEX_FILE, "w", newline="", encoding="utf-8") as f:
+                    csv.writer(f).writerows(kept)
             if vpath:
                 for extra in (vpath, os.path.splitext(vpath)[0] + ".json"):
                     if os.path.exists(extra):
