@@ -58,6 +58,7 @@ GESTURE_LABELS = {
     'e': 'Perkthyes',         # pErkthyes
     'a': 'I pare',            # i pAre
     'g': 'Gjuha e shenjave',  # Gjuha
+    'n': 'Ndihme',            # Ndihme (restored 2026-09-16)
 
     'b': config.BACKGROUND_LABEL,   # non-sign / resting / random movement
 }
@@ -171,7 +172,7 @@ def main():
     print("Social    : [1]Pershendetje [2]Quhem [3]Faleminderit [4]Eja [5]Me fal")
     print("            [6]Shqiperi [7]Qaj [8]Mirupafshim [9]Te dua [0]Te lutem")
     print("Person    : [u]Une [t]Ti [l]I lodhur [j]Kam uri [q]Buzeqeshje [d]Jam dakort [o]Ne rregull")
-    print("Health    : [s]I semure [i]Ilac [p]Spital [c]Polici")
+    print("Health    : [n]Ndihme [s]I semure [i]Ilac [p]Spital [c]Polici")
     print("New       : [r]Profesore [k]Projekt [e]Perkthyes [a]I pare [g]Gjuha e shenjave")
     print("Other     : [b]Background   [z]undo last save   [ESC]exit")
     print("\nCurrent counts on disk:")
