@@ -34,6 +34,19 @@ DISPLAY = {
     "Polici": "polici",
     "Ambulance": "ambulancë",
     "Spital": "spital",
+    "Te lutem": "të lutem",
+    "I lodhur": "i lodhur",
+    "Une": "unë",
+    "Ti": "ti",
+    "Kam uri": "kam uri",
+    "Buzeqeshje": "buzëqeshje",
+    "Jam dakort": "jam dakord",
+    "Ne rregull": "në rregull",
+    "Profesore": "profesore",
+    "Projekt": "projekt",
+    "Perkthyes": "përkthyes",
+    "I pare": "i parë",
+    "Gjuha e shenjave": "gjuha e shenjave",
 }
 
 # Exact multi-sign sequences that read better as a fixed phrase.

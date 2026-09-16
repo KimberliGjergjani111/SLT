@@ -36,17 +36,72 @@ from lgja_features import extract_frame_features
 from lgja_pose import PoseTracker
 from lgja_recognizer import SignRecognizer
 from lgja_sequence_features import sequence_to_features, FEATURE_VECTOR_LENGTH
-from gloss_to_sentence import translate_glosses_to_sentence
+from gloss_to_sentence import translate_glosses_to_sentence, DISPLAY
 
 VOTE_MIN = max(2, math.ceil(config.SMOOTHING_WINDOW * 0.6))
 
-# OpenCV's built-in font is ASCII only (renders 'ë' as '??'). Strip diacritics
-# for the window HUD; the Streamlit app shows proper Albanian.
+# OpenCV's built-in Hershey fonts are ASCII-only, so they cannot draw the
+# Albanian letters e-diaeresis and c-cedilla. The sentence and the recognised
+# word are therefore drawn with Pillow using a TrueType font, which renders
+# proper Albanian. The small developer line stays on OpenCV (ASCII is enough).
+try:
+    from PIL import Image, ImageDraw, ImageFont
+    _FONT_PATHS = ["C:/Windows/Fonts/segoeui.ttf", "C:/Windows/Fonts/arial.ttf"]
+    _FONTS = {}
+
+    def _font(size):
+        if size not in _FONTS:
+            for path in _FONT_PATHS:
+                try:
+                    _FONTS[size] = ImageFont.truetype(path, size)
+                    break
+                except OSError:
+                    continue
+            else:
+                _FONTS[size] = None
+        return _FONTS[size]
+except ImportError:          # Pillow missing: fall back to ASCII rendering
+    Image = None
+
 _ASCII = str.maketrans("ëËçÇ", "eEcC")
 
 
 def ascii_safe(text):
     return text.translate(_ASCII)
+
+
+def draw_text(frame, lines):
+    """
+    Draw [(text, (x, y), size, (B, G, R)), ...] onto a BGR frame in one pass.
+    Uses Pillow so Albanian letters render; one conversion for all lines keeps
+    the per-frame cost to a few milliseconds.
+    """
+    if Image is None or _font(20) is None:
+        for text, (x, y), size, color in lines:
+            cv2.putText(frame, ascii_safe(text), (x, y + size), cv2.FONT_HERSHEY_SIMPLEX,
+                        size / 32, color, 2, cv2.LINE_AA)
+        return frame
+    img = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+    draw = ImageDraw.Draw(img)
+    for text, (x, y), size, (b, g, r) in lines:
+        draw.text((x, y), text, font=_font(size), fill=(r, g, b))
+    return cv2.cvtColor(np.asarray(img), cv2.COLOR_RGB2BGR)
+
+
+def fit_tail(text, size, max_width):
+    """
+    Keep the END of the sentence visible. Showing text[:N] would push each
+    newly recognised word past the right edge once the sentence grows, so the
+    translator would appear to stop responding mid-presentation.
+    """
+    font = _font(size) if Image is not None else None
+    if font is None:
+        return text[-58:]
+    if font.getlength(text) <= max_width:
+        return text
+    while text and font.getlength("…" + text) > max_width:
+        text = text[1:]
+    return "…" + text
 
 
 def load_model():
@@ -103,6 +158,12 @@ def main():
               f"Set $env:LGJA_CAMERA to 0 or 1.")
         return
 
+    # WINDOW_NORMAL lets the window be dragged larger or maximised for filming;
+    # the camera still captures at FRAME_WIDTH x FRAME_HEIGHT.
+    cv2.namedWindow("LGJA Real-Time Translator", cv2.WINDOW_NORMAL)
+    cv2.resizeWindow("LGJA Real-Time Translator", config.FRAME_WIDTH * 3 // 2,
+                     config.FRAME_HEIGHT * 3 // 2)
+
     recognizer = SignRecognizer(model)
     print(f"Inference mode: {recognizer.mode}"
           f"   (set $env:LGJA_MODE to 'sliding' or 'segment')")
@@ -150,13 +211,14 @@ def main():
                f"frames {pending:2d}  {fps:4.1f}fps")
         cv2.putText(frame, hud, (12, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.5,
                     (0, 255, 0) if has_hand else (0, 0, 255), 1, cv2.LINE_AA)
-        cv2.putText(frame, f"guess: {top_label} {top_conf*100:3.0f}%   stable: {stable_label}",
-                    (12, 50), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2, cv2.LINE_AA)
-        sentence = ascii_safe(translate_glosses_to_sentence(glosses)) or "[standing by]"
-        cv2.putText(frame, sentence[:58], (12, 82), cv2.FONT_HERSHEY_SIMPLEX, 0.62,
-                    (0, 255, 0), 2, cv2.LINE_AA)
         cv2.putText(frame, "c=clear  backspace=undo  q=quit", (12, 102),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.4, (150, 150, 150), 1, cv2.LINE_AA)
+        sentence = translate_glosses_to_sentence(glosses) or "[standing by]"
+        word = DISPLAY.get(top_label, top_label) if top_label not in ("-", "") else "-"
+        frame = draw_text(frame, [
+            (f"guess: {word}  {top_conf*100:3.0f}%", (12, 28), 20, (0, 255, 255)),
+            (fit_tail(sentence, 24, config.FRAME_WIDTH - 24), (12, 54), 24, (0, 255, 0)),
+        ])
 
         cv2.imshow("LGJA Real-Time Translator", frame)
         key = cv2.waitKey(1) & 0xFF
