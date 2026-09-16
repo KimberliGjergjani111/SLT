@@ -1,0 +1,27 @@
+DATASET  1046 clips | 27 signs + Background | signers {'1': 315, '2': 461, '3': 270}
+
+POOLED 5-FOLD CV  96.6% (+/- 1.0)  macro-F1 0.966  errors 36
+
+LEAVE-ONE-SIGNER-OUT (clip level, 22 shared classes)
+  held-out signer 1: 96.6% (+/- 0.4)  train 668 / test 315
+  held-out signer 2: 91.8% (+/- 0.2)  train 522 / test 461
+  held-out signer 3: 86.5% (+/- 0.3)  train 776 / test 207
+  MEAN 91.7%
+
+ABLATION body anchor (LOSO mean): hands only 89.2%  | hands+body 91.7%
+ABLATION feature mode (LOSO mean): raw 91.4%  trajectory 79.3%  both 91.7%
+
+LIVE LOSO [segment] overall 82.2%
+  held-out signer 1: 90.8%  (286/315)  no-word 27  multi-word 2
+  held-out signer 2: 81.6%  (376/461)  no-word 77  multi-word 6
+  held-out signer 3: 70.5%  (146/207)  no-word 56  multi-word 5
+
+LIVE LOSO [sliding] overall 70.3%
+  held-out signer 1: 79.7%  (251/315)  no-word 61  multi-word 2
+  held-out signer 2: 69.6%  (321/461)  no-word 131  multi-word 0
+  held-out signer 3: 57.5%  (119/207)  no-word 83  multi-word 0
+
+TIMING (1551 signing frames, 1362 with a hand): hands 49.1 | pose 13.7 | features 0.25 | recogniser 3.01 | text 3.5 | total 69.7 ms -> 14.4 fps (p95 115.4 ms)
+
+HARDWARE 12th Gen Intel(R) Core(TM) i5-1235U | 10 cores / 12 threads | 31.6 GB RAM | GPU Intel(R) Iris(R) Xe Graphics | Windows 11 (10.0.22631) | Python 3.12.10
+LIBRARIES opencv 4.11.0, mediapipe 0.10.14, scikit-learn 1.4.2, numpy 1.26.4, pandas 2.3.3

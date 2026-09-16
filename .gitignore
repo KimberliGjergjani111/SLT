@@ -26,3 +26,6 @@ Thumbs.db
 # Raw video (if you add reference clips, keep them; ignore scratch recordings)
 data/_raw/
 *.mp4.tmp
+
+# Per-frame live features cached from raw video by 06_final_evaluation.py --live
+data/cache_live_body/

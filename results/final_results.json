@@ -1,0 +1,1504 @@
+{
+  "generated": "2026-09-16 14:57:39",
+  "config": {
+    "sequence_length": 15,
+    "frame_features": 132,
+    "feature_mode": "both",
+    "use_body_anchor": true,
+    "pose_every_n_frames": 3,
+    "inference_mode": "segment",
+    "confidence_threshold": 0.5,
+    "segment_end_gap_frames": 3,
+    "hand_model_complexity": 0,
+    "min_detection_confidence": 0.6,
+    "min_tracking_confidence": 0.6,
+    "max_num_hands": 2,
+    "frame_size": [
+      640,
+      480
+    ]
+  },
+  "hardware": {
+    "os": "Windows 11 (10.0.22631)",
+    "machine": "AMD64",
+    "python": "3.12.10",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-1235U",
+    "cores": "10",
+    "logical_processors": "12",
+    "ram_gb": "31.6",
+    "gpu": "Intel(R) Iris(R) Xe Graphics",
+    "libraries": {
+      "opencv": "4.11.0",
+      "mediapipe": "0.10.14",
+      "scikit-learn": "1.4.2",
+      "numpy": "1.26.4",
+      "pandas": "2.3.3"
+    }
+  },
+  "dataset": {
+    "clips": 1046,
+    "classes": 28,
+    "signs_excluding_background": 27,
+    "per_signer": {
+      "1": 315,
+      "2": 461,
+      "3": 270
+    },
+    "per_class_per_signer": {
+      "Background": {
+        "1": 18,
+        "2": 20,
+        "3": 17
+      },
+      "Buzeqeshje": {
+        "1": 11,
+        "2": 20,
+        "3": 9
+      },
+      "Eja": {
+        "1": 14,
+        "2": 17,
+        "3": 13
+      },
+      "Faleminderit": {
+        "1": 13,
+        "2": 18,
+        "3": 9
+      },
+      "Gjuha e shenjave": {
+        "1": 0,
+        "2": 0,
+        "3": 10
+      },
+      "I lodhur": {
+        "1": 12,
+        "2": 19,
+        "3": 10
+      },
+      "I pare": {
+        "1": 0,
+        "2": 0,
+        "3": 11
+      },
+      "I semure": {
+        "1": 8,
+        "2": 37,
+        "3": 6
+      },
+      "Ilac": {
+        "1": 8,
+        "2": 38,
+        "3": 6
+      },
+      "Jam dakort": {
+        "1": 16,
+        "2": 26,
+        "3": 8
+      },
+      "Kam uri": {
+        "1": 12,
+        "2": 20,
+        "3": 8
+      },
+      "Me fal": {
+        "1": 24,
+        "2": 9,
+        "3": 10
+      },
+      "Mirupafshim": {
+        "1": 22,
+        "2": 11,
+        "3": 15
+      },
+      "Ndihme": {
+        "1": 0,
+        "2": 0,
+        "3": 10
+      },
+      "Ne rregull": {
+        "1": 17,
+        "2": 32,
+        "3": 7
+      },
+      "Perkthyes": {
+        "1": 0,
+        "2": 0,
+        "3": 11
+      },
+      "Pershendetje": {
+        "1": 22,
+        "2": 11,
+        "3": 7
+      },
+      "Polici": {
+        "1": 10,
+        "2": 31,
+        "3": 7
+      },
+      "Profesore": {
+        "1": 0,
+        "2": 0,
+        "3": 11
+      },
+      "Projekt": {
+        "1": 0,
+        "2": 0,
+        "3": 10
+      },
+      "Qaj": {
+        "1": 12,
+        "2": 19,
+        "3": 10
+      },
+      "Quhem": {
+        "1": 13,
+        "2": 18,
+        "3": 9
+      },
+      "Shqiperi": {
+        "1": 13,
+        "2": 19,
+        "3": 8
+      },
+      "Spital": {
+        "1": 10,
+        "2": 31,
+        "3": 6
+      },
+      "Te dua": {
+        "1": 12,
+        "2": 19,
+        "3": 9
+      },
+      "Te lutem": {
+        "1": 11,
+        "2": 19,
+        "3": 14
+      },
+      "Ti": {
+        "1": 19,
+        "2": 14,
+        "3": 9
+      },
+      "Une": {
+        "1": 18,
+        "2": 13,
+        "3": 10
+      }
+    },
+    "sessions": {
+      "1|2026-09-06": 246,
+      "1|2026-09-07": 16,
+      "1|signer1-2026-09-07": 20,
+      "1|signer1-2026-09-07-missing": 16,
+      "1|signer2-first": 17,
+      "2|2026-09-07": 119,
+      "2|signer2-2026-09-07": 94,
+      "2|signer2-first": 248,
+      "3|signer3-2026-09-15": 180,
+      "3|signer3-2026-09-16": 90
+    }
+  },
+  "pooled_cv": {
+    "accuracy_mean": 0.9655912508544088,
+    "accuracy_std": 0.009722973953090519,
+    "folds": [
+      0.9571428571428572,
+      0.9665071770334929,
+      0.9521531100478469,
+      0.9760765550239234,
+      0.9760765550239234
+    ],
+    "per_class": {
+      "Background": {
+        "precision": 0.8333333333333334,
+        "recall": 0.8181818181818182,
+        "f1-score": 0.8256880733944955,
+        "support": 55.0
+      },
+      "Buzeqeshje": {
+        "precision": 0.9523809523809523,
+        "recall": 1.0,
+        "f1-score": 0.975609756097561,
+        "support": 40.0
+      },
+      "Eja": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 44.0
+      },
+      "Faleminderit": {
+        "precision": 0.975,
+        "recall": 0.975,
+        "f1-score": 0.975,
+        "support": 40.0
+      },
+      "Gjuha e shenjave": {
+        "precision": 1.0,
+        "recall": 0.9,
+        "f1-score": 0.9473684210526315,
+        "support": 10.0
+      },
+      "I lodhur": {
+        "precision": 0.9090909090909091,
+        "recall": 0.975609756097561,
+        "f1-score": 0.9411764705882353,
+        "support": 41.0
+      },
+      "I pare": {
+        "precision": 0.9166666666666666,
+        "recall": 1.0,
+        "f1-score": 0.9565217391304348,
+        "support": 11.0
+      },
+      "I semure": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 51.0
+      },
+      "Ilac": {
+        "precision": 0.9629629629629629,
+        "recall": 1.0,
+        "f1-score": 0.9811320754716981,
+        "support": 52.0
+      },
+      "Jam dakort": {
+        "precision": 1.0,
+        "recall": 0.96,
+        "f1-score": 0.9795918367346939,
+        "support": 50.0
+      },
+      "Kam uri": {
+        "precision": 0.9285714285714286,
+        "recall": 0.975,
+        "f1-score": 0.9512195121951219,
+        "support": 40.0
+      },
+      "Me fal": {
+        "precision": 0.9772727272727273,
+        "recall": 1.0,
+        "f1-score": 0.9885057471264368,
+        "support": 43.0
+      },
+      "Mirupafshim": {
+        "precision": 0.9787234042553191,
+        "recall": 0.9583333333333334,
+        "f1-score": 0.968421052631579,
+        "support": 48.0
+      },
+      "Ndihme": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 10.0
+      },
+      "Ne rregull": {
+        "precision": 0.9824561403508771,
+        "recall": 1.0,
+        "f1-score": 0.9911504424778761,
+        "support": 56.0
+      },
+      "Perkthyes": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 11.0
+      },
+      "Pershendetje": {
+        "precision": 0.9736842105263158,
+        "recall": 0.925,
+        "f1-score": 0.9487179487179487,
+        "support": 40.0
+      },
+      "Polici": {
+        "precision": 1.0,
+        "recall": 0.9791666666666666,
+        "f1-score": 0.9894736842105263,
+        "support": 48.0
+      },
+      "Profesore": {
+        "precision": 1.0,
+        "recall": 0.8181818181818182,
+        "f1-score": 0.9,
+        "support": 11.0
+      },
+      "Projekt": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 10.0
+      },
+      "Qaj": {
+        "precision": 0.9761904761904762,
+        "recall": 1.0,
+        "f1-score": 0.9879518072289156,
+        "support": 41.0
+      },
+      "Quhem": {
+        "precision": 0.9743589743589743,
+        "recall": 0.95,
+        "f1-score": 0.9620253164556962,
+        "support": 40.0
+      },
+      "Shqiperi": {
+        "precision": 1.0,
+        "recall": 0.95,
+        "f1-score": 0.9743589743589743,
+        "support": 40.0
+      },
+      "Spital": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 47.0
+      },
+      "Te dua": {
+        "precision": 0.9512195121951219,
+        "recall": 0.975,
+        "f1-score": 0.9629629629629629,
+        "support": 40.0
+      },
+      "Te lutem": {
+        "precision": 0.9565217391304348,
+        "recall": 1.0,
+        "f1-score": 0.9777777777777777,
+        "support": 44.0
+      },
+      "Ti": {
+        "precision": 0.9512195121951219,
+        "recall": 0.9285714285714286,
+        "f1-score": 0.9397590361445783,
+        "support": 42.0
+      },
+      "Une": {
+        "precision": 0.9487179487179487,
+        "recall": 0.9024390243902439,
+        "f1-score": 0.925,
+        "support": 41.0
+      }
+    },
+    "macro_f1": 0.9660504512413624,
+    "errors": 36,
+    "top_confusions": [
+      [
+        "Background",
+        "Une",
+        2
+      ],
+      [
+        "Background",
+        "Ti",
+        2
+      ],
+      [
+        "Background",
+        "Te dua",
+        2
+      ],
+      [
+        "Background",
+        "Buzeqeshje",
+        2
+      ],
+      [
+        "Profesore",
+        "Background",
+        2
+      ],
+      [
+        "Quhem",
+        "Background",
+        2
+      ],
+      [
+        "Une",
+        "Ilac",
+        2
+      ],
+      [
+        "Background",
+        "I lodhur",
+        1
+      ],
+      [
+        "Background",
+        "Kam uri",
+        1
+      ],
+      [
+        "Faleminderit",
+        "Quhem",
+        1
+      ],
+      [
+        "Gjuha e shenjave",
+        "Te lutem",
+        1
+      ],
+      [
+        "I lodhur",
+        "Background",
+        1
+      ],
+      [
+        "Jam dakort",
+        "I lodhur",
+        1
+      ],
+      [
+        "Jam dakort",
+        "Background",
+        1
+      ],
+      [
+        "Kam uri",
+        "I lodhur",
+        1
+      ]
+    ]
+  },
+  "shared_classes": [
+    "Background",
+    "Buzeqeshje",
+    "Eja",
+    "Faleminderit",
+    "I lodhur",
+    "I semure",
+    "Ilac",
+    "Jam dakort",
+    "Kam uri",
+    "Me fal",
+    "Mirupafshim",
+    "Ne rregull",
+    "Pershendetje",
+    "Polici",
+    "Qaj",
+    "Quhem",
+    "Shqiperi",
+    "Spital",
+    "Te dua",
+    "Te lutem",
+    "Ti",
+    "Une"
+  ],
+  "excluded_from_cross_signer": [
+    "Gjuha e shenjave",
+    "I pare",
+    "Ndihme",
+    "Perkthyes",
+    "Profesore",
+    "Projekt"
+  ],
+  "loso": {
+    "1": {
+      "train_clips": 668,
+      "test_clips": 315,
+      "accuracy_mean": 0.9663492063492063,
+      "accuracy_std": 0.004306241259127139,
+      "per_class_recall": {
+        "Background": 0.8333333333333334,
+        "Buzeqeshje": 1.0,
+        "Eja": 0.9285714285714286,
+        "Faleminderit": 0.9230769230769231,
+        "I lodhur": 1.0,
+        "I semure": 1.0,
+        "Ilac": 1.0,
+        "Jam dakort": 0.8125,
+        "Kam uri": 0.9166666666666666,
+        "Me fal": 1.0,
+        "Mirupafshim": 1.0,
+        "Ne rregull": 1.0,
+        "Pershendetje": 1.0,
+        "Polici": 1.0,
+        "Qaj": 1.0,
+        "Quhem": 0.9230769230769231,
+        "Shqiperi": 1.0,
+        "Spital": 1.0,
+        "Te dua": 1.0,
+        "Te lutem": 1.0,
+        "Ti": 1.0,
+        "Une": 1.0
+      }
+    },
+    "2": {
+      "train_clips": 522,
+      "test_clips": 461,
+      "accuracy_mean": 0.9184381778741866,
+      "accuracy_std": 0.0022121559711899543,
+      "per_class_recall": {
+        "Background": 0.55,
+        "Buzeqeshje": 1.0,
+        "Eja": 0.7058823529411765,
+        "Faleminderit": 1.0,
+        "I lodhur": 0.7368421052631579,
+        "I semure": 0.8108108108108109,
+        "Ilac": 0.9736842105263158,
+        "Jam dakort": 1.0,
+        "Kam uri": 0.95,
+        "Me fal": 1.0,
+        "Mirupafshim": 0.9090909090909091,
+        "Ne rregull": 1.0,
+        "Pershendetje": 0.8181818181818182,
+        "Polici": 0.967741935483871,
+        "Qaj": 0.8947368421052632,
+        "Quhem": 0.9444444444444444,
+        "Shqiperi": 1.0,
+        "Spital": 1.0,
+        "Te dua": 1.0,
+        "Te lutem": 1.0,
+        "Ti": 0.9285714285714286,
+        "Une": 1.0
+      }
+    },
+    "3": {
+      "train_clips": 776,
+      "test_clips": 207,
+      "accuracy_mean": 0.8647342995169082,
+      "accuracy_std": 0.003055340734462181,
+      "per_class_recall": {
+        "Background": 0.6470588235294118,
+        "Buzeqeshje": 0.8888888888888888,
+        "Eja": 0.8461538461538461,
+        "Faleminderit": 1.0,
+        "I lodhur": 0.3,
+        "I semure": 1.0,
+        "Ilac": 0.8333333333333334,
+        "Jam dakort": 0.875,
+        "Kam uri": 1.0,
+        "Me fal": 0.7,
+        "Mirupafshim": 0.9333333333333333,
+        "Ne rregull": 1.0,
+        "Pershendetje": 0.8571428571428571,
+        "Polici": 1.0,
+        "Qaj": 1.0,
+        "Quhem": 1.0,
+        "Shqiperi": 1.0,
+        "Spital": 1.0,
+        "Te dua": 1.0,
+        "Te lutem": 1.0,
+        "Ti": 0.7777777777777778,
+        "Une": 0.7
+      }
+    },
+    "mean": 0.9165072279134336
+  },
+  "ablation_body_anchor": {
+    "hands_only_126": {
+      "1": {
+        "train_clips": 668,
+        "test_clips": 315,
+        "accuracy_mean": 0.9536507936507936,
+        "accuracy_std": 0.00842317407074389,
+        "per_class_recall": {
+          "Background": 0.8333333333333334,
+          "Buzeqeshje": 1.0,
+          "Eja": 0.8571428571428571,
+          "Faleminderit": 0.9230769230769231,
+          "I lodhur": 0.9166666666666666,
+          "I semure": 1.0,
+          "Ilac": 1.0,
+          "Jam dakort": 0.875,
+          "Kam uri": 0.9166666666666666,
+          "Me fal": 1.0,
+          "Mirupafshim": 1.0,
+          "Ne rregull": 1.0,
+          "Pershendetje": 1.0,
+          "Polici": 1.0,
+          "Qaj": 1.0,
+          "Quhem": 0.9230769230769231,
+          "Shqiperi": 0.9230769230769231,
+          "Spital": 1.0,
+          "Te dua": 1.0,
+          "Te lutem": 1.0,
+          "Ti": 1.0,
+          "Une": 1.0
+        }
+      },
+      "2": {
+        "train_clips": 522,
+        "test_clips": 461,
+        "accuracy_mean": 0.9093275488069414,
+        "accuracy_std": 0.0055558561713083396,
+        "per_class_recall": {
+          "Background": 0.5,
+          "Buzeqeshje": 0.95,
+          "Eja": 0.7647058823529411,
+          "Faleminderit": 1.0,
+          "I lodhur": 0.5789473684210527,
+          "I semure": 0.7297297297297297,
+          "Ilac": 0.9736842105263158,
+          "Jam dakort": 1.0,
+          "Kam uri": 0.95,
+          "Me fal": 1.0,
+          "Mirupafshim": 0.8181818181818182,
+          "Ne rregull": 1.0,
+          "Pershendetje": 0.8181818181818182,
+          "Polici": 0.967741935483871,
+          "Qaj": 0.9473684210526315,
+          "Quhem": 0.9444444444444444,
+          "Shqiperi": 0.8947368421052632,
+          "Spital": 1.0,
+          "Te dua": 1.0,
+          "Te lutem": 0.9473684210526315,
+          "Ti": 0.9285714285714286,
+          "Une": 1.0
+        }
+      },
+      "3": {
+        "train_clips": 776,
+        "test_clips": 207,
+        "accuracy_mean": 0.81256038647343,
+        "accuracy_std": 0.00640893679295728,
+        "per_class_recall": {
+          "Background": 0.4117647058823529,
+          "Buzeqeshje": 0.4444444444444444,
+          "Eja": 0.8461538461538461,
+          "Faleminderit": 1.0,
+          "I lodhur": 0.3,
+          "I semure": 1.0,
+          "Ilac": 0.6666666666666666,
+          "Jam dakort": 0.875,
+          "Kam uri": 1.0,
+          "Me fal": 0.7,
+          "Mirupafshim": 1.0,
+          "Ne rregull": 1.0,
+          "Pershendetje": 0.8571428571428571,
+          "Polici": 1.0,
+          "Qaj": 1.0,
+          "Quhem": 1.0,
+          "Shqiperi": 1.0,
+          "Spital": 1.0,
+          "Te dua": 0.7777777777777778,
+          "Te lutem": 0.9285714285714286,
+          "Ti": 0.7777777777777778,
+          "Une": 0.7
+        }
+      },
+      "mean": 0.8918462429770551
+    },
+    "hands_plus_body_132": {
+      "1": {
+        "train_clips": 668,
+        "test_clips": 315,
+        "accuracy_mean": 0.9663492063492063,
+        "accuracy_std": 0.004306241259127139,
+        "per_class_recall": {
+          "Background": 0.8333333333333334,
+          "Buzeqeshje": 1.0,
+          "Eja": 0.9285714285714286,
+          "Faleminderit": 0.9230769230769231,
+          "I lodhur": 1.0,
+          "I semure": 1.0,
+          "Ilac": 1.0,
+          "Jam dakort": 0.8125,
+          "Kam uri": 0.9166666666666666,
+          "Me fal": 1.0,
+          "Mirupafshim": 1.0,
+          "Ne rregull": 1.0,
+          "Pershendetje": 1.0,
+          "Polici": 1.0,
+          "Qaj": 1.0,
+          "Quhem": 0.9230769230769231,
+          "Shqiperi": 1.0,
+          "Spital": 1.0,
+          "Te dua": 1.0,
+          "Te lutem": 1.0,
+          "Ti": 1.0,
+          "Une": 1.0
+        }
+      },
+      "2": {
+        "train_clips": 522,
+        "test_clips": 461,
+        "accuracy_mean": 0.9184381778741866,
+        "accuracy_std": 0.0022121559711899543,
+        "per_class_recall": {
+          "Background": 0.55,
+          "Buzeqeshje": 1.0,
+          "Eja": 0.7058823529411765,
+          "Faleminderit": 1.0,
+          "I lodhur": 0.7368421052631579,
+          "I semure": 0.8108108108108109,
+          "Ilac": 0.9736842105263158,
+          "Jam dakort": 1.0,
+          "Kam uri": 0.95,
+          "Me fal": 1.0,
+          "Mirupafshim": 0.9090909090909091,
+          "Ne rregull": 1.0,
+          "Pershendetje": 0.8181818181818182,
+          "Polici": 0.967741935483871,
+          "Qaj": 0.8947368421052632,
+          "Quhem": 0.9444444444444444,
+          "Shqiperi": 1.0,
+          "Spital": 1.0,
+          "Te dua": 1.0,
+          "Te lutem": 1.0,
+          "Ti": 0.9285714285714286,
+          "Une": 1.0
+        }
+      },
+      "3": {
+        "train_clips": 776,
+        "test_clips": 207,
+        "accuracy_mean": 0.8647342995169082,
+        "accuracy_std": 0.003055340734462181,
+        "per_class_recall": {
+          "Background": 0.6470588235294118,
+          "Buzeqeshje": 0.8888888888888888,
+          "Eja": 0.8461538461538461,
+          "Faleminderit": 1.0,
+          "I lodhur": 0.3,
+          "I semure": 1.0,
+          "Ilac": 0.8333333333333334,
+          "Jam dakort": 0.875,
+          "Kam uri": 1.0,
+          "Me fal": 0.7,
+          "Mirupafshim": 0.9333333333333333,
+          "Ne rregull": 1.0,
+          "Pershendetje": 0.8571428571428571,
+          "Polici": 1.0,
+          "Qaj": 1.0,
+          "Quhem": 1.0,
+          "Shqiperi": 1.0,
+          "Spital": 1.0,
+          "Te dua": 1.0,
+          "Te lutem": 1.0,
+          "Ti": 0.7777777777777778,
+          "Une": 0.7
+        }
+      },
+      "mean": 0.9165072279134336
+    }
+  },
+  "ablation_feature_mode": {
+    "raw": 0.9143421024398105,
+    "trajectory": 0.7932363556884918,
+    "both": 0.9165072279134336
+  },
+  "live_loso": {
+    "segment": {
+      "1": {
+        "accuracy": 0.9079365079365079,
+        "correct": 286,
+        "total": 315,
+        "per_class": {
+          "Background": [
+            18,
+            18
+          ],
+          "Buzeqeshje": [
+            10,
+            11
+          ],
+          "Eja": [
+            7,
+            14
+          ],
+          "Faleminderit": [
+            12,
+            13
+          ],
+          "I lodhur": [
+            10,
+            12
+          ],
+          "I semure": [
+            8,
+            8
+          ],
+          "Ilac": [
+            8,
+            8
+          ],
+          "Jam dakort": [
+            11,
+            16
+          ],
+          "Kam uri": [
+            11,
+            12
+          ],
+          "Me fal": [
+            24,
+            24
+          ],
+          "Mirupafshim": [
+            20,
+            22
+          ],
+          "Ne rregull": [
+            16,
+            17
+          ],
+          "Pershendetje": [
+            22,
+            22
+          ],
+          "Polici": [
+            10,
+            10
+          ],
+          "Qaj": [
+            10,
+            12
+          ],
+          "Quhem": [
+            9,
+            13
+          ],
+          "Shqiperi": [
+            13,
+            13
+          ],
+          "Spital": [
+            10,
+            10
+          ],
+          "Te dua": [
+            10,
+            12
+          ],
+          "Te lutem": [
+            10,
+            11
+          ],
+          "Ti": [
+            19,
+            19
+          ],
+          "Une": [
+            18,
+            18
+          ]
+        },
+        "no_word_emitted": 27,
+        "more_than_one_word": 2,
+        "top_wrong": [
+          [
+            "Faleminderit",
+            "Quhem",
+            1
+          ],
+          [
+            "Kam uri",
+            "I lodhur",
+            1
+          ],
+          [
+            "Ne rregull",
+            "Ti",
+            1
+          ]
+        ]
+      },
+      "2": {
+        "accuracy": 0.8156182212581344,
+        "correct": 376,
+        "total": 461,
+        "per_class": {
+          "Background": [
+            20,
+            20
+          ],
+          "Buzeqeshje": [
+            14,
+            20
+          ],
+          "Eja": [
+            7,
+            17
+          ],
+          "Faleminderit": [
+            17,
+            18
+          ],
+          "I lodhur": [
+            10,
+            19
+          ],
+          "I semure": [
+            20,
+            37
+          ],
+          "Ilac": [
+            34,
+            38
+          ],
+          "Jam dakort": [
+            25,
+            26
+          ],
+          "Kam uri": [
+            19,
+            20
+          ],
+          "Me fal": [
+            5,
+            9
+          ],
+          "Mirupafshim": [
+            6,
+            11
+          ],
+          "Ne rregull": [
+            32,
+            32
+          ],
+          "Pershendetje": [
+            6,
+            11
+          ],
+          "Polici": [
+            31,
+            31
+          ],
+          "Qaj": [
+            17,
+            19
+          ],
+          "Quhem": [
+            14,
+            18
+          ],
+          "Shqiperi": [
+            18,
+            19
+          ],
+          "Spital": [
+            29,
+            31
+          ],
+          "Te dua": [
+            17,
+            19
+          ],
+          "Te lutem": [
+            14,
+            19
+          ],
+          "Ti": [
+            8,
+            14
+          ],
+          "Une": [
+            13,
+            13
+          ]
+        },
+        "no_word_emitted": 77,
+        "more_than_one_word": 6,
+        "top_wrong": [
+          [
+            "I semure",
+            "Qaj",
+            8
+          ],
+          [
+            "Ilac",
+            "Une",
+            1
+          ]
+        ]
+      },
+      "3": {
+        "accuracy": 0.7053140096618358,
+        "correct": 146,
+        "total": 207,
+        "per_class": {
+          "Background": [
+            13,
+            17
+          ],
+          "Buzeqeshje": [
+            4,
+            9
+          ],
+          "Eja": [
+            3,
+            13
+          ],
+          "Faleminderit": [
+            9,
+            9
+          ],
+          "I lodhur": [
+            2,
+            10
+          ],
+          "I semure": [
+            1,
+            6
+          ],
+          "Ilac": [
+            3,
+            6
+          ],
+          "Jam dakort": [
+            4,
+            8
+          ],
+          "Kam uri": [
+            7,
+            8
+          ],
+          "Me fal": [
+            8,
+            10
+          ],
+          "Mirupafshim": [
+            12,
+            15
+          ],
+          "Ne rregull": [
+            7,
+            7
+          ],
+          "Pershendetje": [
+            6,
+            7
+          ],
+          "Polici": [
+            7,
+            7
+          ],
+          "Qaj": [
+            10,
+            10
+          ],
+          "Quhem": [
+            6,
+            9
+          ],
+          "Shqiperi": [
+            5,
+            8
+          ],
+          "Spital": [
+            6,
+            6
+          ],
+          "Te dua": [
+            9,
+            9
+          ],
+          "Te lutem": [
+            13,
+            14
+          ],
+          "Ti": [
+            5,
+            9
+          ],
+          "Une": [
+            6,
+            10
+          ]
+        },
+        "no_word_emitted": 56,
+        "more_than_one_word": 5,
+        "top_wrong": [
+          [
+            "Me fal",
+            "Pershendetje",
+            1
+          ],
+          [
+            "Spital",
+            "Kam uri",
+            1
+          ]
+        ]
+      },
+      "overall": 0.8219735503560529
+    },
+    "sliding": {
+      "1": {
+        "accuracy": 0.7968253968253968,
+        "correct": 251,
+        "total": 315,
+        "per_class": {
+          "Background": [
+            17,
+            18
+          ],
+          "Buzeqeshje": [
+            10,
+            11
+          ],
+          "Eja": [
+            1,
+            14
+          ],
+          "Faleminderit": [
+            10,
+            13
+          ],
+          "I lodhur": [
+            12,
+            12
+          ],
+          "I semure": [
+            8,
+            8
+          ],
+          "Ilac": [
+            6,
+            8
+          ],
+          "Jam dakort": [
+            14,
+            16
+          ],
+          "Kam uri": [
+            8,
+            12
+          ],
+          "Me fal": [
+            22,
+            24
+          ],
+          "Mirupafshim": [
+            7,
+            22
+          ],
+          "Ne rregull": [
+            13,
+            17
+          ],
+          "Pershendetje": [
+            22,
+            22
+          ],
+          "Polici": [
+            6,
+            10
+          ],
+          "Qaj": [
+            10,
+            12
+          ],
+          "Quhem": [
+            9,
+            13
+          ],
+          "Shqiperi": [
+            13,
+            13
+          ],
+          "Spital": [
+            10,
+            10
+          ],
+          "Te dua": [
+            10,
+            12
+          ],
+          "Te lutem": [
+            11,
+            11
+          ],
+          "Ti": [
+            17,
+            19
+          ],
+          "Une": [
+            15,
+            18
+          ]
+        },
+        "no_word_emitted": 61,
+        "more_than_one_word": 2,
+        "top_wrong": [
+          [
+            "I lodhur",
+            "Quhem",
+            2
+          ],
+          [
+            "Faleminderit",
+            "Quhem",
+            1
+          ],
+          [
+            "Kam uri",
+            "I lodhur",
+            1
+          ]
+        ]
+      },
+      "2": {
+        "accuracy": 0.6963123644251626,
+        "correct": 321,
+        "total": 461,
+        "per_class": {
+          "Background": [
+            20,
+            20
+          ],
+          "Buzeqeshje": [
+            11,
+            20
+          ],
+          "Eja": [
+            1,
+            17
+          ],
+          "Faleminderit": [
+            14,
+            18
+          ],
+          "I lodhur": [
+            11,
+            19
+          ],
+          "I semure": [
+            12,
+            37
+          ],
+          "Ilac": [
+            29,
+            38
+          ],
+          "Jam dakort": [
+            25,
+            26
+          ],
+          "Kam uri": [
+            9,
+            20
+          ],
+          "Me fal": [
+            6,
+            9
+          ],
+          "Mirupafshim": [
+            1,
+            11
+          ],
+          "Ne rregull": [
+            30,
+            32
+          ],
+          "Pershendetje": [
+            3,
+            11
+          ],
+          "Polici": [
+            25,
+            31
+          ],
+          "Qaj": [
+            14,
+            19
+          ],
+          "Quhem": [
+            12,
+            18
+          ],
+          "Shqiperi": [
+            17,
+            19
+          ],
+          "Spital": [
+            29,
+            31
+          ],
+          "Te dua": [
+            16,
+            19
+          ],
+          "Te lutem": [
+            17,
+            19
+          ],
+          "Ti": [
+            8,
+            14
+          ],
+          "Une": [
+            11,
+            13
+          ]
+        },
+        "no_word_emitted": 131,
+        "more_than_one_word": 0,
+        "top_wrong": [
+          [
+            "I semure",
+            "Qaj",
+            9
+          ]
+        ]
+      },
+      "3": {
+        "accuracy": 0.5748792270531401,
+        "correct": 119,
+        "total": 207,
+        "per_class": {
+          "Background": [
+            16,
+            17
+          ],
+          "Buzeqeshje": [
+            2,
+            9
+          ],
+          "Eja": [
+            0,
+            13
+          ],
+          "Faleminderit": [
+            9,
+            9
+          ],
+          "I lodhur": [
+            2,
+            10
+          ],
+          "I semure": [
+            0,
+            6
+          ],
+          "Ilac": [
+            1,
+            6
+          ],
+          "Jam dakort": [
+            4,
+            8
+          ],
+          "Kam uri": [
+            7,
+            8
+          ],
+          "Me fal": [
+            7,
+            10
+          ],
+          "Mirupafshim": [
+            4,
+            15
+          ],
+          "Ne rregull": [
+            7,
+            7
+          ],
+          "Pershendetje": [
+            4,
+            7
+          ],
+          "Polici": [
+            0,
+            7
+          ],
+          "Qaj": [
+            10,
+            10
+          ],
+          "Quhem": [
+            9,
+            9
+          ],
+          "Shqiperi": [
+            7,
+            8
+          ],
+          "Spital": [
+            4,
+            6
+          ],
+          "Te dua": [
+            9,
+            9
+          ],
+          "Te lutem": [
+            8,
+            14
+          ],
+          "Ti": [
+            3,
+            9
+          ],
+          "Une": [
+            6,
+            10
+          ]
+        },
+        "no_word_emitted": 83,
+        "more_than_one_word": 0,
+        "top_wrong": [
+          [
+            "Une",
+            "I semure",
+            2
+          ],
+          [
+            "Me fal",
+            "Pershendetje",
+            1
+          ],
+          [
+            "Mirupafshim",
+            "Pershendetje",
+            1
+          ]
+        ]
+      },
+      "overall": 0.7029501525940997
+    }
+  },
+  "timing": {
+    "videos": 36,
+    "frames": 1551,
+    "frames_with_hand": 1362,
+    "median_ms": {
+      "hands": 49.68939999525901,
+      "pose": 0.0031000017770566046,
+      "features": 0.23610000062035397,
+      "recognizer": 0.006299997039604932,
+      "text_drawing": 3.3390000025974587,
+      "total": 63.91789999906905
+    },
+    "mean_ms": {
+      "hands": 49.07836847176325,
+      "pose": 13.664182785371425,
+      "features": 0.2457166343901038,
+      "recognizer": 3.012591618217213,
+      "text_drawing": 3.5112210831295356,
+      "total": 69.6705382333095
+    },
+    "p95_total_ms": 115.42104999898584,
+    "processing_fps_from_mean": 14.3532693353286
+  },
+  "timing_runs": [
+    {
+      "label": "run 1 (CPU cooler)",
+      "mean_ms": {
+        "hands": 31.4,
+        "pose": 9.0,
+        "features": 0.18,
+        "recognizer": 1.8,
+        "text_drawing": 2.4,
+        "total": 44.9
+      },
+      "fps": 22.3,
+      "p95_total_ms": 101.9
+    },
+    {
+      "label": "run 2 (after sustained load)",
+      "mean_ms": {
+        "hands": 49.1,
+        "pose": 13.7,
+        "features": 0.25,
+        "recognizer": 3.01,
+        "text_drawing": 3.5,
+        "total": 69.7
+      },
+      "fps": 14.4,
+      "p95_total_ms": 115.4
+    }
+  ],
+  "timing_note": "Two identical back-to-back runs on the same 1551 signing frames. The spread comes from thermal/power throttling of the low-power i5-1235U under sustained load, not from the code. Measured with a single continuous Pose tracker and recogniser, as in the live app."
+}
