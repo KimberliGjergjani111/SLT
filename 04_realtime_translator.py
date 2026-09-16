@@ -88,20 +88,31 @@ def draw_text(frame, lines):
     return cv2.cvtColor(np.asarray(img), cv2.COLOR_RGB2BGR)
 
 
-def fit_tail(text, size, max_width):
+def wrap_tail(text, size, max_width, max_lines=2):
     """
-    Keep the END of the sentence visible. Showing text[:N] would push each
-    newly recognised word past the right edge once the sentence grows, so the
-    translator would appear to stop responding mid-presentation.
+    Word-wrap the sentence and keep its LAST `max_lines` lines. The newest words
+    must always be on screen (showing text[:N] made new words fall off the edge,
+    which looks like the translator froze), and a single sentence longer than one
+    line must wrap rather than lose its beginning - the presentation sentence
+    "Ky projekt është përkthyesi i parë ..." is wider than the window. Older
+    lines that scroll away are marked with a leading ellipsis.
     """
     font = _font(size) if Image is not None else None
-    if font is None:
-        return text[-58:]
-    if font.getlength(text) <= max_width:
-        return text
-    while text and font.getlength("…" + text) > max_width:
-        text = text[1:]
-    return "…" + text
+    width = (lambda s: font.getlength(s)) if font is not None else (lambda s: len(s) * size * 0.5)
+    lines, current = [], ""
+    for word in text.split():
+        candidate = f"{current} {word}".strip()
+        if current and width(candidate) > max_width:
+            lines.append(current)
+            current = word
+        else:
+            current = candidate
+    if current:
+        lines.append(current)
+    if len(lines) > max_lines:
+        lines = lines[-max_lines:]
+        lines[0] = "…" + lines[0]
+    return lines
 
 
 def load_model():
@@ -205,20 +216,20 @@ def main():
         fps = 0.9 * fps + 0.1 / max(now - fps_t, 1e-6)
         fps_t = now
 
-        cv2.rectangle(frame, (0, 0), (config.FRAME_WIDTH, 108), (15, 15, 15), -1)
+        cv2.rectangle(frame, (0, 0), (config.FRAME_WIDTH, 142), (15, 15, 15), -1)
         pending = len(recognizer._acc) if recognizer.mode == "segment" else len(recognizer._buffer)
         hud = (f"HAND: {'YES' if has_hand else 'NO ':<3}  [{recognizer.mode}] "
                f"frames {pending:2d}  {fps:4.1f}fps")
         cv2.putText(frame, hud, (12, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.5,
                     (0, 255, 0) if has_hand else (0, 0, 255), 1, cv2.LINE_AA)
-        cv2.putText(frame, "c=clear  backspace=undo  q=quit", (12, 102),
+        cv2.putText(frame, "c=clear  backspace=undo  q=quit", (12, 136),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.4, (150, 150, 150), 1, cv2.LINE_AA)
         sentence = translate_glosses_to_sentence(glosses) or "[standing by]"
         word = DISPLAY.get(top_label, top_label) if top_label not in ("-", "") else "-"
-        frame = draw_text(frame, [
-            (f"guess: {word}  {top_conf*100:3.0f}%", (12, 28), 20, (0, 255, 255)),
-            (fit_tail(sentence, 24, config.FRAME_WIDTH - 24), (12, 54), 24, (0, 255, 0)),
-        ])
+        lines = [(f"guess: {word}  {top_conf*100:3.0f}%", (12, 28), 20, (0, 255, 255))]
+        for n, line in enumerate(wrap_tail(sentence, 24, config.FRAME_WIDTH - 24)):
+            lines.append((line, (12, 54 + n * 32), 24, (0, 255, 0)))
+        frame = draw_text(frame, lines)
 
         cv2.imshow("LGJA Real-Time Translator", frame)
         key = cv2.waitKey(1) & 0xFF
